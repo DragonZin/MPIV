@@ -3,8 +3,12 @@
 @contentType = application/json
 @farmerId = 2
 
-### 1) Listar todos os farmers
-GET {{baseUrl}}/api/farmer
+### 1) Listar paginado 
+GET {{baseUrl}}/api/farmer?page=0&size=5&sort=name,asc
+Accept: {{accept}}
+
+### 1b) Outra ordenação (por createdAt desc)
+GET {{baseUrl}}/api/farmer?page=0&size=5&sort=createdAt,desc
 Accept: {{accept}}
 
 ### 2) Buscar farmer por ID
@@ -18,7 +22,7 @@ Accept: {{accept}}
 
 {
   "name": "Farmer Test",
-  "taxId": "1133",
+  "taxId": "11334",
   "pastures": [
     {
       "name": "Pasture A",

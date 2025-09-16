@@ -2,12 +2,14 @@ package com.mpiv.mpiv.controllers;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.mpiv.mpiv.dtos.FarmerResponseDTO;
+import com.mpiv.mpiv.dtos.PageResponse;
 import com.mpiv.mpiv.models.Farmer;
 import com.mpiv.mpiv.services.FarmerService;
 
@@ -22,8 +24,10 @@ public class FarmerController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FarmerResponseDTO>> getAll() {
-        return ResponseEntity.ok(farmerService.findAll());
+    public ResponseEntity<PageResponse<FarmerResponseDTO>> getAll(
+        @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        return ResponseEntity.ok(farmerService.findAll(pageable));
     }
 
     @GetMapping("/{id}")
@@ -32,14 +36,12 @@ public class FarmerController {
     }
 
     @PostMapping
-    public ResponseEntity<FarmerResponseDTO> create(@Validated @RequestBody Farmer farmer) {
-        return new ResponseEntity<>(farmerService.save(farmer), HttpStatus.CREATED);
+    public ResponseEntity<FarmerResponseDTO> create(@RequestBody Farmer farmer) {
+        return ResponseEntity.status(201).body(farmerService.save(farmer));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<FarmerResponseDTO> update(
-            @PathVariable Long id,
-            @Validated @RequestBody Farmer farmer) {
+    public ResponseEntity<FarmerResponseDTO> update(@PathVariable Long id, @RequestBody Farmer farmer) {
         return ResponseEntity.ok(farmerService.update(id, farmer));
     }
 
