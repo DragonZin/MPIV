@@ -5,25 +5,26 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @MappedSuperclass
 @Getter @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity {
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
   @EqualsAndHashCode.Include
   private Long id;
 
-  @CreatedDate @Column(updatable = false, nullable = false)
-  private LocalDateTime createdAt;
+  @CreatedDate
+  @Column(nullable = false, updatable = false)
+  private Instant createdAt;
 
-  @LastModifiedDate @Column(nullable = false)
-  private LocalDateTime updatedAt;
-
-  @Version
-  private Long version;
+  @LastModifiedDate
+  @Column(nullable = false)
+  private Instant updatedAt;
 }

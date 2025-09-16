@@ -1,0 +1,47 @@
+@host = http://localhost:8080
+@base = {{host}}/api/farmer
+@json = application/json
+@farmerId = 1
+
+### Listar todos
+GET {{base}}
+Accept: {{json}}
+
+### Criar Farmer
+POST {{base}}
+Content-Type: {{json}}
+
+{
+  "name": "João da Silva",
+  "taxId": "12345678901",
+  "pastures": [
+    { "name": "Pasto Norte" },
+    { "name": "Pasto Sul" }
+  ]
+}
+
+### Ver pelo ID (usa o id salvo acima)
+GET {{base}}/{{farmerId}}
+Accept: {{json}}
+
+### Atualizar (PUT - substitui os campos/pastures)
+PUT {{base}}/{{farmerId}}
+Content-Type: {{json}}
+
+{
+  "name": "João da Silva (Atualizado)",
+  "taxId": "12345678903",
+  "pastures": [
+    { "name": "Pasto Principal" }
+  ]
+}
+
+### Criar outro Farmer (para testes paralelos)
+POST {{base}}
+Content-Type: {{json}}
+
+{
+  "name": "Maria Oliveira",
+  "taxId": "98765432100",
+  "pastures": []
+}
