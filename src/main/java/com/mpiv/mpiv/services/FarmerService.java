@@ -1,6 +1,7 @@
 package com.mpiv.mpiv.services;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,69 +9,92 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import com.mpiv.mpiv.models.Farmer;
+import com.mpiv.mpiv.models.Pasture;
 import com.mpiv.mpiv.repositories.FarmerRepository;
+import com.mpiv.mpiv.dtos.FarmerResponseDTO;
+import com.mpiv.mpiv.dtos.PastureResponseDTO;
 
 @Service
 @Transactional
 public class FarmerService {
 
-    private final FarmerRepository repository;
+    private final FarmerRepository farmerRepository;
 
-    public FarmerService(FarmerRepository repository) {
-        this.repository = repository;
+    public FarmerService(FarmerRepository farmerRepository) {
+        this.farmerRepository = farmerRepository;
     }
 
-    @Transactional(readOnly = true)
-    public List<Farmer> listAll() {
-        return repository.findAll();
+    public List<FarmerResponseDTO> findAll() {
+        return farmerRepository.findAll().stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
-    public Farmer getById(Long id) {
-        return repository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer não encontrado"));
+    public FarmerResponseDTO findById(Long id) {
+        return farmerRepository.findById(id)
+                .map(this::toDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found"));
     }
 
-    public Farmer create(Farmer toCreate) {
-        if (toCreate.getTaxId() != null && !toCreate.getTaxId().isBlank()) {
-            if (repository.existsByTaxId(toCreate.getTaxId())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "taxId já cadastrado");
+    public FarmerResponseDTO save(Farmer farmer) {
+        if (farmer.getPastures() != null) {
+            for (Pasture p : farmer.getPastures()) {
+                p.setFarmer(farmer);
+            }
+        }
+        Farmer saved = farmerRepository.save(farmer);
+        return toDto(saved);
+    }
+
+    public FarmerResponseDTO update(Long id, Farmer incoming) {
+        Farmer existing = farmerRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found"));
+
+        existing.setName(incoming.getName());
+        existing.setTaxId(incoming.getTaxId());
+
+        existing.getPastures().clear();
+        if (incoming.getPastures() != null) {
+            for (Pasture p : incoming.getPastures()) {
+                p.setFarmer(existing);
+                existing.getPastures().add(p);
             }
         }
 
-        if (toCreate.getPastures() != null) {
-            toCreate.getPastures().forEach(p -> p.setFarmer(toCreate));
-        }
-        return repository.save(toCreate);
-    }
-
-    public Farmer update(Long id, Farmer incoming) {
-        Farmer current = getById(id);
-
-        if (incoming.getTaxId() != null && !incoming.getTaxId().isBlank()) {
-            repository.findByTaxId(incoming.getTaxId()).ifPresent(existing -> {
-                if (!existing.getId().equals(id)) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "taxId já cadastrado");
-                }
-            });
-        }
-
-        current.setName(incoming.getName());
-        current.setTaxId(incoming.getTaxId());
-
-        if (incoming.getPastures() != null) {
-            current.getPastures().clear();
-            incoming.getPastures().forEach(p -> {
-                p.setFarmer(current);
-                current.getPastures().add(p);
-            });
-        }
-
-        return repository.save(current);
+        Farmer saved = farmerRepository.save(existing);
+        return toDto(saved);
     }
 
     public void delete(Long id) {
-        Farmer current = getById(id);
-        repository.delete(current);
+        if (!farmerRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found");
+        }
+        farmerRepository.deleteById(id);
+    }
+
+    // ---- Mapper ----
+    private FarmerResponseDTO toDto(Farmer farmer) {
+        FarmerResponseDTO dto = new FarmerResponseDTO();
+        dto.setId(farmer.getId());
+        dto.setCreatedAt(farmer.getCreatedAt());
+        dto.setUpdatedAt(farmer.getUpdatedAt());
+        dto.setName(farmer.getName());
+        dto.setTaxId(farmer.getTaxId());
+
+        if (farmer.getPastures() != null) {
+            dto.setPastures(
+                farmer.getPastures().stream()
+                    .map(p -> {
+                        PastureResponseDTO pastureDto = new PastureResponseDTO();
+                        pastureDto.setId(p.getId());
+                        pastureDto.setName(p.getName());
+                        pastureDto.setAreaHectares(p.getAreaHectares());
+                        pastureDto.setLocation(p.getLocation());
+                        return pastureDto;
+                    }).collect(Collectors.toList())
+            );
+        }
+
+        return dto;
     }
 }

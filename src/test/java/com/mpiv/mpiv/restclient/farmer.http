@@ -1,47 +1,50 @@
-@host = http://localhost:8080
-@base = {{host}}/api/farmer
-@json = application/json
-@farmerId = 1
+@baseUrl = http://localhost:8080
+@accept = application/json
+@contentType = application/json
+@farmerId = 2
 
-### Listar todos
-GET {{base}}
-Accept: {{json}}
+### 1) Listar todos os farmers
+GET {{baseUrl}}/api/farmer
+Accept: {{accept}}
 
-### Criar Farmer
-POST {{base}}
-Content-Type: {{json}}
+### 2) Buscar farmer por ID
+GET {{baseUrl}}/api/farmer/{{farmerId}}
+Accept: {{accept}}
+
+### 3) Criar um farmer (com pasto)
+POST {{baseUrl}}/api/farmer
+Content-Type: {{contentType}}
+Accept: {{accept}}
 
 {
-  "name": "João da Silva",
-  "taxId": "12345678901",
+  "name": "Farmer Test",
+  "taxId": "1133",
   "pastures": [
-    { "name": "Pasto Norte" },
-    { "name": "Pasto Sul" }
+    {
+      "name": "Pasture A",
+      "areaHectares": 12.5,
+      "location": "Zone 1"
+    }
   ]
 }
 
-### Ver pelo ID (usa o id salvo acima)
-GET {{base}}/{{farmerId}}
-Accept: {{json}}
-
-### Atualizar (PUT - substitui os campos/pastures)
-PUT {{base}}/{{farmerId}}
-Content-Type: {{json}}
+### 4) Atualizar um farmer existente (PUT)
+PUT {{baseUrl}}/api/farmer/{{farmerId}}
+Content-Type: {{contentType}}
+Accept: {{accept}}
 
 {
-  "name": "João da Silva (Atualizado)",
-  "taxId": "12345678903",
+  "name": "Farmer",
+  "taxId": "12",
   "pastures": [
-    { "name": "Pasto Principal" }
+    {
+      "name": "Pasture B",
+      "areaHectares": 30.0,
+      "location": "Zone 2"
+    }
   ]
 }
 
-### Criar outro Farmer (para testes paralelos)
-POST {{base}}
-Content-Type: {{json}}
-
-{
-  "name": "Maria Oliveira",
-  "taxId": "98765432100",
-  "pastures": []
-}
+### 5) Deletar um farmer
+DELETE {{baseUrl}}/api/farmer/{{farmerId}}
+Accept: {{accept}}

@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import com.mpiv.mpiv.dtos.FarmerResponseDTO;
 import com.mpiv.mpiv.models.Farmer;
 import com.mpiv.mpiv.services.FarmerService;
 
@@ -14,36 +15,37 @@ import com.mpiv.mpiv.services.FarmerService;
 @RequestMapping("/api/farmer")
 public class FarmerController {
 
-    private final FarmerService service;
+    private final FarmerService farmerService;
 
-    public FarmerController(FarmerService service) {
-        this.service = service;
+    public FarmerController(FarmerService farmerService) {
+        this.farmerService = farmerService;
     }
 
     @GetMapping
-    public ResponseEntity<List<Farmer>> list() {
-        return ResponseEntity.ok(service.listAll());
+    public ResponseEntity<List<FarmerResponseDTO>> getAll() {
+        return ResponseEntity.ok(farmerService.findAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Farmer> get(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
+    public ResponseEntity<FarmerResponseDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(farmerService.findById(id));
     }
 
     @PostMapping
-    public ResponseEntity<Farmer> create(@Validated @RequestBody Farmer body) {
-        Farmer created = service.create(body);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    public ResponseEntity<FarmerResponseDTO> create(@Validated @RequestBody Farmer farmer) {
+        return new ResponseEntity<>(farmerService.save(farmer), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Farmer> update(@PathVariable Long id, @Validated @RequestBody Farmer body) {
-        return ResponseEntity.ok(service.update(id, body));
+    public ResponseEntity<FarmerResponseDTO> update(
+            @PathVariable Long id,
+            @Validated @RequestBody Farmer farmer) {
+        return ResponseEntity.ok(farmerService.update(id, farmer));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+        farmerService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }
