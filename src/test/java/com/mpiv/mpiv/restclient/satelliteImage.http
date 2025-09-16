@@ -1,0 +1,69 @@
+@baseUrl = http://localhost:8080
+@accept = application/json
+@contentType = application/json
+@satelliteImageId = 1
+@pastureId = 14
+
+### 1) Listar imagens de satélite (paginado)
+GET {{baseUrl}}/api/satellite-image?page=0&size=5&sort=captureDate,desc
+Accept: {{accept}}
+
+### 1b) Outra ordenação (por satellite asc)
+GET {{baseUrl}}/api/satellite-image?page=0&size=5&sort=satellite,asc
+Accept: {{accept}}
+
+### 2) Buscar imagem de satélite por ID
+GET {{baseUrl}}/api/satellite-image/{{satelliteImageId}}
+Accept: {{accept}}
+
+### 3) Criar uma imagem de satélite
+POST {{baseUrl}}/api/satellite-image
+Content-Type: {{contentType}}
+Accept: {{accept}}
+
+{
+  "satellite": "Sentinel-2A",
+  "captureDate": "2023-09-15T10:30:00",
+  "resolution": "10m",
+  "fileUrl": "https://example.com/images/sentinel-2a-2023-09-15.tif",
+  "latitude": -15.793889,
+  "longitude": -47.882778,
+  "indices": [
+    {
+      "indexType": "NDVI",
+      "value": 0.83,
+      "collectionDate": "2023-09-15",
+      "pasture": {
+        "id": {{pastureId}}
+      }
+    }
+  ]
+}
+
+### 4) Atualizar uma imagem de satélite existente (PUT)
+PUT {{baseUrl}}/api/satellite-image/{{satelliteImageId}}
+Content-Type: {{contentType}}
+Accept: {{accept}}
+
+{
+  "satellite": "Landsat-8",
+  "captureDate": "2023-10-01T14:00:00",
+  "resolution": "30m",
+  "fileUrl": "https://example.com/images/landsat-8-2023-10-01.tif",
+  "latitude": -15.80,
+  "longitude": -47.87,
+  "indices": [
+    {
+      "indexType": "EVI",
+      "value": 0.65,
+      "collectionDate": "2023-10-01",
+      "pasture": {
+        "id": {{pastureId}}
+      }
+    }
+  ]
+}
+
+### 5) Deletar uma imagem de satélite
+DELETE {{baseUrl}}/api/satellite-image/{{satelliteImageId}}
+Accept: {{accept}}

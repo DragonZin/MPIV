@@ -8,7 +8,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class SatelliteImageResponseDTO extends BaseResponseDTO {
     private String satellite;
-    private String sensor;
     private LocalDateTime captureDate;
     private String imageUrl;
     private PastureSummaryDTO pasture;
