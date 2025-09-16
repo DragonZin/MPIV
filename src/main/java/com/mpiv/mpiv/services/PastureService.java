@@ -155,7 +155,7 @@ public class PastureService {
                     .collect(Collectors.toMap(
                         SatelliteImage::getId,
                         image -> image,
-                        (existing, replacement) -> existing,
+                        (existing, _) -> existing,
                         LinkedHashMap::new
                     ));
 
