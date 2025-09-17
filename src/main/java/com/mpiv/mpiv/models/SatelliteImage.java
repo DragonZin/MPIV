@@ -38,8 +38,6 @@ public class SatelliteImage extends BaseEntity {
     @Column private Double longitude;
 
     @OneToMany(mappedBy = "satelliteImage", cascade = CascadeType.ALL, orphanRemoval = true)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
     @JsonIgnore
     private List<VegetationIndex> indices;
 }

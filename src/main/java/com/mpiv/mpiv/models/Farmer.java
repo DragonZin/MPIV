@@ -27,8 +27,6 @@ public class Farmer extends BaseEntity {
     private String taxId; // CPF/CNPJ
 
     @OneToMany(mappedBy = "farmer", cascade = CascadeType.ALL, orphanRemoval = true)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
     @JsonIgnore
     private List<Pasture> pastures;
 }
