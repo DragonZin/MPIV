@@ -9,11 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.mpiv.mpiv.dtos.FarmerRequestDTO;
 import com.mpiv.mpiv.dtos.FarmerResponseDTO;
 import com.mpiv.mpiv.dtos.PageResponse;
 import com.mpiv.mpiv.dtos.PastureResponseDTO;
 import com.mpiv.mpiv.models.Farmer;
-import com.mpiv.mpiv.models.Pasture;
 import com.mpiv.mpiv.repositories.FarmerRepository;
 
 @Service
@@ -50,28 +50,21 @@ public class FarmerService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found"));
     }
 
-    public FarmerResponseDTO save(Farmer farmer) {
-        if (farmer.getPastures() != null) {
-            for (Pasture p : farmer.getPastures()) p.setFarmer(farmer);
-        }
+    public FarmerResponseDTO save(FarmerRequestDTO request) {
+        Farmer farmer = new Farmer();
+        farmer.setName(request.getName());
+        farmer.setTaxId(request.getTaxId());
+
         Farmer saved = farmerRepository.save(farmer);
         return toDto(saved);
     }
 
-    public FarmerResponseDTO update(Long id, Farmer incoming) {
+    public FarmerResponseDTO update(Long id, FarmerRequestDTO request) {
         Farmer existing = farmerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found"));
 
-        existing.setName(incoming.getName());
-        existing.setTaxId(incoming.getTaxId());
-
-        existing.getPastures().clear();
-        if (incoming.getPastures() != null) {
-            for (Pasture p : incoming.getPastures()) {
-                p.setFarmer(existing);
-                existing.getPastures().add(p);
-            }
-        }
+        existing.setName(request.getName());
+        existing.setTaxId(request.getTaxId());
 
         Farmer saved = farmerRepository.save(existing);
         return toDto(saved);

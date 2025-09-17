@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.mpiv.mpiv.dtos.PageResponse;
 import com.mpiv.mpiv.dtos.PastureSummaryDTO;
+import com.mpiv.mpiv.dtos.VegetationIndexRequestDTO;
 import com.mpiv.mpiv.dtos.VegetationIndexResponseDTO;
 import com.mpiv.mpiv.models.Pasture;
 import com.mpiv.mpiv.models.SatelliteImage;
@@ -61,27 +62,19 @@ public class VegetationIndexService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vegetation index not found"));
     }
 
-    public VegetationIndexResponseDTO save(VegetationIndex vegetationIndex) {
-        attachRelationships(vegetationIndex);
+    public VegetationIndexResponseDTO save(VegetationIndexRequestDTO request) {
+        VegetationIndex vegetationIndex = new VegetationIndex();
+        applyRequestToEntity(vegetationIndex, request);
+
         VegetationIndex saved = vegetationIndexRepository.save(vegetationIndex);
         return toDto(saved);
     }
 
-    public VegetationIndexResponseDTO update(Long id, VegetationIndex incoming) {
+    public VegetationIndexResponseDTO update(Long id, VegetationIndexRequestDTO request) {
         VegetationIndex existing = vegetationIndexRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vegetation index not found"));
 
-        existing.setIndexType(incoming.getIndexType());
-        existing.setValue(incoming.getValue());
-        existing.setCollectionDate(incoming.getCollectionDate());
-
-        if (incoming.getPasture() != null) {
-            existing.setPasture(resolvePasture(incoming.getPasture().getId()));
-        }
-
-        if (incoming.getSatelliteImage() != null) {
-            existing.setSatelliteImage(resolveSatelliteImage(incoming.getSatelliteImage().getId()));
-        }
+        applyRequestToEntity(existing, request);
 
         VegetationIndex saved = vegetationIndexRepository.save(existing);
         return toDto(saved);
@@ -94,16 +87,18 @@ public class VegetationIndexService {
         vegetationIndexRepository.deleteById(id);
     }
 
-    private void attachRelationships(VegetationIndex vegetationIndex) {
-        if (vegetationIndex.getPasture() == null || vegetationIndex.getPasture().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pasture is required");
-        }
-        if (vegetationIndex.getSatelliteImage() == null || vegetationIndex.getSatelliteImage().getId() == null) {
+    private void applyRequestToEntity(VegetationIndex entity, VegetationIndexRequestDTO request) {
+        entity.setIndexType(request.getIndexType());
+        entity.setValue(request.getValue());
+        entity.setCollectionDate(request.getCollectionDate());
+
+        entity.setPasture(resolvePasture(request.getPastureId()));
+
+        Long satelliteImageId = request.getSatelliteImageId();
+        if (satelliteImageId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Satellite image is required");
         }
-
-        vegetationIndex.setPasture(resolvePasture(vegetationIndex.getPasture().getId()));
-        vegetationIndex.setSatelliteImage(resolveSatelliteImage(vegetationIndex.getSatelliteImage().getId()));
+        entity.setSatelliteImage(resolveSatelliteImage(satelliteImageId));
     }
 
     private Pasture resolvePasture(Long pastureId) {
