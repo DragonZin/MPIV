@@ -2,7 +2,7 @@
 @accept = application/json
 @contentType = application/json
 @vegetationIndexId = 1
-@pastureId = 14
+@pastureId = 1
 @satelliteImageId = 1
 
 ### 1) Listar índices de vegetação (paginado)
@@ -26,12 +26,8 @@ Accept: {{accept}}
   "indexType": "NDVI",
   "value": 0.78,
   "collectionDate": "2023-09-15",
-  "pasture": {
-    "id": {{pastureId}}
-  },
-  "satelliteImage": {
-    "id": {{satelliteImageId}}
-  }
+  "pastureId": {{pastureId}},
+  "satelliteImageId": {{satelliteImageId}}
 }
 
 ### 4) Atualizar um índice de vegetação existente (PUT)
@@ -40,15 +36,11 @@ Content-Type: {{contentType}}
 Accept: {{accept}}
 
 {
-  "indexType": "EVI",
-  "value": 0.65,
-  "collectionDate": "2023-10-01",
-  "pasture": {
-    "id": {{pastureId}}
-  },
-  "satelliteImage": {
-    "id": {{satelliteImageId}}
-  }
+  "indexType": "NDVI",
+  "value": 0.78,
+  "collectionDate": "2023-09-15",
+  "pastureId": {{pastureId}},
+  "satelliteImageId": {{satelliteImageId}}
 }
 
 ### 5) Deletar um índice de vegetação

@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:8080
 @accept = application/json
 @contentType = application/json
-@farmerId = 2
+@farmerId = 1
 
 ### 1) Listar paginado 
 GET {{baseUrl}}/api/farmer?page=0&size=5&sort=name,asc
@@ -22,7 +22,7 @@ Accept: {{accept}}
 
 {
   "name": "Farmer Test",
-  "taxId": "113345",
+  "taxId": "113345666",
   "pastures": [
     {
       "name": "Pasture A",

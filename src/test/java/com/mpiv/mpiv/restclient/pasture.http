@@ -2,7 +2,7 @@
 @accept = application/json
 @contentType = application/json
 @pastureId = 5
-@farmerId = 14
+@farmerId = 1
 @satelliteImageId = 1
 
 ### 1) Listar pastos paginado
@@ -26,9 +26,7 @@ Accept: {{accept}}
   "name": "Pasture Test",
   "areaHectares": 15.5,
   "location": "Talhão Norte",
-  "farmer": {
-    "id": {{farmerId}}
-  }
+  "farmerId": {{farmerId}}
 }
 
 ### 4) Atualizar um pasto existente (PUT)
@@ -40,19 +38,7 @@ Accept: {{accept}}
   "name": "Pasture Atualizado",
   "areaHectares": 18.0,
   "location": "Talhão Sul",
-  "farmer": {
-    "id": {{farmerId}}
-  },
-  "indices": [
-    {
-      "indexType": "NDVI",
-      "value": 0.72,
-      "collectionDate": "2023-08-10",
-      "satelliteImage": {
-        "id": {{satelliteImageId}}
-      }
-    }
-  ]
+  "farmerId": {{farmerId}}
 }
 
 ### 5) Deletar um pasto
