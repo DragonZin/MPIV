@@ -7,9 +7,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.mpiv.mpiv.dtos.PageResponse;
+import com.mpiv.mpiv.dtos.VegetationIndexRequestDTO;
 import com.mpiv.mpiv.dtos.VegetationIndexResponseDTO;
-import com.mpiv.mpiv.models.VegetationIndex;
 import com.mpiv.mpiv.services.VegetationIndexService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/vegetation-index")
@@ -34,16 +36,18 @@ public class VegetationIndexController {
     }
 
     @PostMapping
-    public ResponseEntity<VegetationIndexResponseDTO> create(@RequestBody VegetationIndex vegetationIndex) {
-        return ResponseEntity.status(201).body(vegetationIndexService.save(vegetationIndex));
+    public ResponseEntity<VegetationIndexResponseDTO> create(
+        @Valid @RequestBody VegetationIndexRequestDTO request
+    ) {
+        return ResponseEntity.status(201).body(vegetationIndexService.save(request));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<VegetationIndexResponseDTO> update(
         @PathVariable Long id,
-        @RequestBody VegetationIndex vegetationIndex
+        @Valid @RequestBody VegetationIndexRequestDTO request
     ) {
-        return ResponseEntity.ok(vegetationIndexService.update(id, vegetationIndex));
+        return ResponseEntity.ok(vegetationIndexService.update(id, request));
     }
 
     @DeleteMapping("/{id}")

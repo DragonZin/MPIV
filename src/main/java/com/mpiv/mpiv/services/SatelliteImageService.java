@@ -1,6 +1,5 @@
 package com.mpiv.mpiv.services;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -14,11 +13,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.mpiv.mpiv.dtos.PageResponse;
 import com.mpiv.mpiv.dtos.PastureSummaryDTO;
+import com.mpiv.mpiv.dtos.SatelliteImageRequestDTO;
 import com.mpiv.mpiv.dtos.SatelliteImageResponseDTO;
 import com.mpiv.mpiv.models.Pasture;
 import com.mpiv.mpiv.models.SatelliteImage;
 import com.mpiv.mpiv.models.VegetationIndex;
-import com.mpiv.mpiv.repositories.PastureRepository;
 import com.mpiv.mpiv.repositories.SatelliteImageRepository;
 
 @Service
@@ -26,14 +25,11 @@ import com.mpiv.mpiv.repositories.SatelliteImageRepository;
 public class SatelliteImageService {
 
     private final SatelliteImageRepository satelliteImageRepository;
-    private final PastureRepository pastureRepository;
 
     public SatelliteImageService(
-        SatelliteImageRepository satelliteImageRepository,
-        PastureRepository pastureRepository
+        SatelliteImageRepository satelliteImageRepository
     ) {
         this.satelliteImageRepository = satelliteImageRepository;
-        this.pastureRepository = pastureRepository;
     }
 
     public PageResponse<SatelliteImageResponseDTO> findAll(Pageable pageable) {
@@ -60,24 +56,19 @@ public class SatelliteImageService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Satellite image not found"));
     }
 
-    public SatelliteImageResponseDTO save(SatelliteImage satelliteImage) {
-        configureIndices(satelliteImage, satelliteImage.getIndices());
+    public SatelliteImageResponseDTO save(SatelliteImageRequestDTO request) {
+        SatelliteImage satelliteImage = new SatelliteImage();
+        applyRequest(satelliteImage, request);
+
         SatelliteImage saved = satelliteImageRepository.save(satelliteImage);
         return toDto(saved);
     }
 
-    public SatelliteImageResponseDTO update(Long id, SatelliteImage incoming) {
+    public SatelliteImageResponseDTO update(Long id, SatelliteImageRequestDTO request) {
         SatelliteImage existing = satelliteImageRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Satellite image not found"));
 
-        existing.setSatellite(incoming.getSatellite());
-        existing.setCaptureDate(incoming.getCaptureDate());
-        existing.setResolution(incoming.getResolution());
-        existing.setFileUrl(incoming.getFileUrl());
-        existing.setLatitude(incoming.getLatitude());
-        existing.setLongitude(incoming.getLongitude());
-
-        configureIndices(existing, incoming.getIndices());
+        applyRequest(existing, request);
 
         SatelliteImage saved = satelliteImageRepository.save(existing);
         return toDto(saved);
@@ -88,46 +79,6 @@ public class SatelliteImageService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Satellite image not found");
         }
         satelliteImageRepository.deleteById(id);
-    }
-
-    private void configureIndices(SatelliteImage image, List<VegetationIndex> indices) {
-        if (indices == null || indices.isEmpty()) {
-            if (image.getIndices() != null) {
-                image.getIndices().clear();
-            }
-            return;
-        }
-
-        List<VegetationIndex> prepared = indices.stream()
-            .map(index -> prepareIndex(image, index))
-            .collect(Collectors.toList());
-
-        if (image.getIndices() == null) {
-            image.setIndices(new ArrayList<>());
-        } else {
-            image.getIndices().clear();
-        }
-
-        image.getIndices().addAll(prepared);
-    }
-
-    private VegetationIndex prepareIndex(SatelliteImage image, VegetationIndex index) {
-        if (index == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vegetation index data is required");
-        }
-
-        Pasture pasture = resolvePasture(index.getPasture());
-        index.setPasture(pasture);
-        index.setSatelliteImage(image);
-        return index;
-    }
-
-    private Pasture resolvePasture(Pasture pasture) {
-        if (pasture == null || pasture.getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pasture reference is required");
-        }
-        return pastureRepository.findById(pasture.getId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pasture not found"));
     }
 
     private SatelliteImageResponseDTO toDto(SatelliteImage image) {
@@ -160,5 +111,14 @@ public class SatelliteImageService {
         dto.setId(pasture.getId());
         dto.setName(pasture.getName());
         return dto;
+    }
+
+    private void applyRequest(SatelliteImage image, SatelliteImageRequestDTO request) {
+        image.setSatellite(request.getSatellite());
+        image.setCaptureDate(request.getCaptureDate());
+        image.setResolution(request.getResolution());
+        image.setFileUrl(request.getImageUrl());
+        image.setLatitude(request.getLatitude());
+        image.setLongitude(request.getLongitude());
     }
 }

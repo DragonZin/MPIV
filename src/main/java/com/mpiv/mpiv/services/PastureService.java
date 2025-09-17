@@ -1,6 +1,5 @@
 package com.mpiv.mpiv.services;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -15,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.mpiv.mpiv.dtos.FarmerSummaryDTO;
 import com.mpiv.mpiv.dtos.PageResponse;
+import com.mpiv.mpiv.dtos.PastureRequestDTO;
 import com.mpiv.mpiv.dtos.PastureResponseDTO;
 import com.mpiv.mpiv.dtos.PastureSummaryDTO;
 import com.mpiv.mpiv.dtos.SatelliteImageResponseDTO;
@@ -62,44 +62,19 @@ public class PastureService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pasture not found"));
     }
 
-    public PastureResponseDTO save(Pasture pasture) {
-        Farmer farmer = extractFarmer(pasture);
-        pasture.setFarmer(farmer);
-
-        if (pasture.getIndices() != null) {
-            for (VegetationIndex index : pasture.getIndices()) {
-                index.setPasture(pasture);
-            }
-        }
+    public PastureResponseDTO save(PastureRequestDTO request) {
+        Pasture pasture = new Pasture();
+        applyRequest(pasture, request);
 
         Pasture saved = pastureRepository.save(pasture);
         return toDto(saved);
     }
 
-    public PastureResponseDTO update(Long id, Pasture incoming) {
+    public PastureResponseDTO update(Long id, PastureRequestDTO request) {
         Pasture existing = pastureRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pasture not found"));
 
-        existing.setName(incoming.getName());
-        existing.setAreaHectares(incoming.getAreaHectares());
-        existing.setLocation(incoming.getLocation());
-
-        Farmer farmer = extractFarmer(incoming);
-        existing.setFarmer(farmer);
-
-        if (existing.getIndices() != null) {
-            existing.getIndices().clear();
-        }
-
-        if (incoming.getIndices() != null && !incoming.getIndices().isEmpty()) {
-            if (existing.getIndices() == null) {
-                existing.setIndices(new ArrayList<>());
-            }
-            for (VegetationIndex index : incoming.getIndices()) {
-                index.setPasture(existing);
-                existing.getIndices().add(index);
-            }
-        }
+        applyRequest(existing, request);
 
         Pasture saved = pastureRepository.save(existing);
         return toDto(saved);
@@ -112,12 +87,19 @@ public class PastureService {
         pastureRepository.deleteById(id);
     }
 
-    private Farmer extractFarmer(Pasture pasture) {
-        if (pasture.getFarmer() == null || pasture.getFarmer().getId() == null) {
+    private Farmer resolveFarmer(Long farmerId) {
+        if (farmerId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Farmer reference is required");
         }
-        return farmerRepository.findById(pasture.getFarmer().getId())
+        return farmerRepository.findById(farmerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found"));
+    }
+
+    private void applyRequest(Pasture pasture, PastureRequestDTO request) {
+        pasture.setName(request.getName());
+        pasture.setAreaHectares(request.getAreaHectares());
+        pasture.setLocation(request.getLocation());
+        pasture.setFarmer(resolveFarmer(request.getFarmerId()));
     }
 
     private PastureResponseDTO toDto(Pasture pasture) {

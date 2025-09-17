@@ -7,9 +7,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.mpiv.mpiv.dtos.PageResponse;
+import com.mpiv.mpiv.dtos.SatelliteImageRequestDTO;
 import com.mpiv.mpiv.dtos.SatelliteImageResponseDTO;
-import com.mpiv.mpiv.models.SatelliteImage;
 import com.mpiv.mpiv.services.SatelliteImageService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/satellite-image")
@@ -34,16 +36,18 @@ public class SatelliteImageController {
     }
 
     @PostMapping
-    public ResponseEntity<SatelliteImageResponseDTO> create(@RequestBody SatelliteImage satelliteImage) {
-        return ResponseEntity.status(201).body(satelliteImageService.save(satelliteImage));
+    public ResponseEntity<SatelliteImageResponseDTO> create(
+        @Valid @RequestBody SatelliteImageRequestDTO request
+    ) {
+        return ResponseEntity.status(201).body(satelliteImageService.save(request));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<SatelliteImageResponseDTO> update(
         @PathVariable Long id,
-        @RequestBody SatelliteImage satelliteImage
+        @Valid @RequestBody SatelliteImageRequestDTO request
     ) {
-        return ResponseEntity.ok(satelliteImageService.update(id, satelliteImage));
+        return ResponseEntity.ok(satelliteImageService.update(id, request));
     }
 
     @DeleteMapping("/{id}")

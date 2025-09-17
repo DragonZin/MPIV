@@ -7,9 +7,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.mpiv.mpiv.dtos.PageResponse;
+import com.mpiv.mpiv.dtos.PastureRequestDTO;
 import com.mpiv.mpiv.dtos.PastureResponseDTO;
-import com.mpiv.mpiv.models.Pasture;
 import com.mpiv.mpiv.services.PastureService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/pasture")
@@ -34,13 +36,16 @@ public class PastureController {
     }
 
     @PostMapping
-    public ResponseEntity<PastureResponseDTO> create(@RequestBody Pasture pasture) {
-        return ResponseEntity.status(201).body(pastureService.save(pasture));
+    public ResponseEntity<PastureResponseDTO> create(@Valid @RequestBody PastureRequestDTO request) {
+        return ResponseEntity.status(201).body(pastureService.save(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PastureResponseDTO> update(@PathVariable Long id, @RequestBody Pasture pasture) {
-        return ResponseEntity.ok(pastureService.update(id, pasture));
+    public ResponseEntity<PastureResponseDTO> update(
+        @PathVariable Long id,
+        @Valid @RequestBody PastureRequestDTO request
+    ) {
+        return ResponseEntity.ok(pastureService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
