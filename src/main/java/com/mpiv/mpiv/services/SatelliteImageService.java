@@ -14,7 +14,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.mpiv.mpiv.dtos.PageResponse;
 import com.mpiv.mpiv.dtos.PastureSummaryDTO;
+import com.mpiv.mpiv.dtos.SatelliteImageRequestDTO;
 import com.mpiv.mpiv.dtos.SatelliteImageResponseDTO;
+import com.mpiv.mpiv.dtos.VegetationIndexRequestDTO;
 import com.mpiv.mpiv.models.Pasture;
 import com.mpiv.mpiv.models.SatelliteImage;
 import com.mpiv.mpiv.models.VegetationIndex;
@@ -60,24 +62,19 @@ public class SatelliteImageService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Satellite image not found"));
     }
 
-    public SatelliteImageResponseDTO save(SatelliteImage satelliteImage) {
-        configureIndices(satelliteImage, satelliteImage.getIndices());
+    public SatelliteImageResponseDTO save(SatelliteImageRequestDTO request) {
+        SatelliteImage satelliteImage = new SatelliteImage();
+        applyRequestToEntity(satelliteImage, request);
+
         SatelliteImage saved = satelliteImageRepository.save(satelliteImage);
         return toDto(saved);
     }
 
-    public SatelliteImageResponseDTO update(Long id, SatelliteImage incoming) {
+    public SatelliteImageResponseDTO update(Long id, SatelliteImageRequestDTO request) {
         SatelliteImage existing = satelliteImageRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Satellite image not found"));
 
-        existing.setSatellite(incoming.getSatellite());
-        existing.setCaptureDate(incoming.getCaptureDate());
-        existing.setResolution(incoming.getResolution());
-        existing.setFileUrl(incoming.getFileUrl());
-        existing.setLatitude(incoming.getLatitude());
-        existing.setLongitude(incoming.getLongitude());
-
-        configureIndices(existing, incoming.getIndices());
+        applyRequestToEntity(existing, request);
 
         SatelliteImage saved = satelliteImageRepository.save(existing);
         return toDto(saved);
@@ -90,7 +87,18 @@ public class SatelliteImageService {
         satelliteImageRepository.deleteById(id);
     }
 
-    private void configureIndices(SatelliteImage image, List<VegetationIndex> indices) {
+    private void applyRequestToEntity(SatelliteImage image, SatelliteImageRequestDTO request) {
+        image.setSatellite(request.getSatellite());
+        image.setCaptureDate(request.getCaptureDate());
+        image.setResolution(request.getResolution());
+        image.setFileUrl(request.getFileUrl());
+        image.setLatitude(request.getLatitude());
+        image.setLongitude(request.getLongitude());
+
+        configureIndices(image, request.getVegetationIndices());
+    }
+
+    private void configureIndices(SatelliteImage image, List<VegetationIndexRequestDTO> indices) {
         if (indices == null || indices.isEmpty()) {
             if (image.getIndices() != null) {
                 image.getIndices().clear();
@@ -111,22 +119,27 @@ public class SatelliteImageService {
         image.getIndices().addAll(prepared);
     }
 
-    private VegetationIndex prepareIndex(SatelliteImage image, VegetationIndex index) {
+    private VegetationIndex prepareIndex(SatelliteImage image, VegetationIndexRequestDTO index) {
         if (index == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vegetation index data is required");
         }
 
-        Pasture pasture = resolvePasture(index.getPasture());
-        index.setPasture(pasture);
-        index.setSatelliteImage(image);
-        return index;
+        Pasture pasture = resolvePasture(index.getPastureId());
+
+        VegetationIndex entity = new VegetationIndex();
+        entity.setIndexType(index.getIndexType());
+        entity.setValue(index.getValue());
+        entity.setCollectionDate(index.getCollectionDate());
+        entity.setPasture(pasture);
+        entity.setSatelliteImage(image);
+        return entity;
     }
 
-    private Pasture resolvePasture(Pasture pasture) {
-        if (pasture == null || pasture.getId() == null) {
+    private Pasture resolvePasture(Long pastureId) {
+        if (pastureId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pasture reference is required");
         }
-        return pastureRepository.findById(pasture.getId())
+        return pastureRepository.findById(pastureId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pasture not found"));
     }
 
