@@ -3,14 +3,22 @@ package com.mpiv.mpiv.models;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "tb_satellite_image")
-@EqualsAndHashCode(callSuper = false)
-@Data
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
+@Getter
+@Setter
+@NoArgsConstructor
+@ToString
 public class SatelliteImage extends BaseEntity {
 
     @Column(nullable = false, length = 80)
@@ -30,5 +38,8 @@ public class SatelliteImage extends BaseEntity {
     @Column private Double longitude;
 
     @OneToMany(mappedBy = "satelliteImage", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private List<VegetationIndex> indices;
 }

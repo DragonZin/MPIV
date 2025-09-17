@@ -2,14 +2,22 @@ package com.mpiv.mpiv.models;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @Table(name = "tb_farmer")
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
+@ToString
 public class Farmer extends BaseEntity {
 
     @Column(nullable = false, length = 120)
@@ -19,5 +27,8 @@ public class Farmer extends BaseEntity {
     private String taxId; // CPF/CNPJ
 
     @OneToMany(mappedBy = "farmer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private List<Pasture> pastures;
 }
