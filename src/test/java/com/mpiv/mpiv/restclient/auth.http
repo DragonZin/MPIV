@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:8080
+@accept = application/json
+@contentType = application/json
+@username = usuario@example.com
+@password = senhaSuperSecreta123
+
+### 1) Realizar login no Cognito via API do MPIV
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+Accept: {{accept}}
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+> {%
+    const authResult = response.body.AuthenticationResult;
+    if (authResult) {
+        client.global.set("idToken", authResult.IdToken || "");
+        client.global.set("accessToken", authResult.AccessToken || "");
+        client.global.set("refreshToken", authResult.RefreshToken || "");
+    }
+%}
+
+### 2) Validar token JWT retornado pelo login
+POST {{baseUrl}}/auth/validate
+Accept: {{accept}}
+Authorization: Bearer {{accessToken}}
+
+{}
+
+### 3) Renovar tokens utilizando o refresh token
+POST {{baseUrl}}/auth/refresh
+Content-Type: {{contentType}}
+Accept: {{accept}}
+
+{
+  "username": "{{username}}",
+  "refreshToken": "{{refreshToken}}"
+}
