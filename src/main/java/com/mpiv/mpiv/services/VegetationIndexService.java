@@ -94,11 +94,7 @@ public class VegetationIndexService {
 
         entity.setPasture(resolvePasture(request.getPastureId()));
 
-        Long satelliteImageId = request.getSatelliteImageId();
-        if (satelliteImageId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Satellite image is required");
-        }
-        entity.setSatelliteImage(resolveSatelliteImage(satelliteImageId));
+        entity.setSatelliteImage(resolveSatelliteImage(request.getSatelliteImageId()));
     }
 
     private Pasture resolvePasture(Long pastureId) {
@@ -110,9 +106,6 @@ public class VegetationIndexService {
     }
 
     private SatelliteImage resolveSatelliteImage(Long satelliteImageId) {
-        if (satelliteImageId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Satellite image id is required");
-        }
         return satelliteImageRepository.findById(satelliteImageId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Satellite image not found"));
     }

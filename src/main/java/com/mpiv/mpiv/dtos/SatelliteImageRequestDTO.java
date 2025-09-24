@@ -35,5 +35,5 @@ public class SatelliteImageRequestDTO {
     @DecimalMax(value = "180.0")
     private Double longitude;
 
-    private List<@Valid VegetationIndexRequestDTO> vegetationIndices;
+    private List<@Valid VegetationIndexNestedRequestDTO> vegetationIndices;
 }

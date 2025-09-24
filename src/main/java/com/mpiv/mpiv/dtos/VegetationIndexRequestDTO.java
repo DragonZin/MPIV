@@ -25,5 +25,6 @@ public class VegetationIndexRequestDTO {
     @NotNull
     private Long pastureId;
 
+    @NotNull(message = "Satellite image id is required")
     private Long satelliteImageId;
 }
