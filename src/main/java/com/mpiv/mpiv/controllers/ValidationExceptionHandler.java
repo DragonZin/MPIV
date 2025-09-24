@@ -10,11 +10,15 @@ import java.util.regex.Pattern;
 
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.server.ResponseStatusException;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @ControllerAdvice
 public class ValidationExceptionHandler {
@@ -52,6 +56,45 @@ public class ValidationExceptionHandler {
         body.put("message", buildDataIntegrityMessage(ex));
 
         return ResponseEntity.status(status).body(body);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatusException(
+        ResponseStatusException ex,
+        HttpServletRequest request
+    ) {
+        HttpStatusCode statusCode = ex.getStatusCode();
+        HttpStatus status = HttpStatus.resolve(statusCode.value());
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", OffsetDateTime.now());
+        body.put("status", statusCode.value());
+        body.put("error", status != null ? status.getReasonPhrase() : "Error");
+        body.put("message", buildReasonMessage(ex));
+
+        if (request != null) {
+            body.put("path", request.getRequestURI());
+        }
+
+        return ResponseEntity.status(statusCode).body(body);
+    }
+
+    private String buildReasonMessage(ResponseStatusException ex) {
+        String reason = ex.getReason();
+        if (reason != null && !reason.isBlank()) {
+            return reason;
+        }
+
+        String message = ex.getMessage();
+        if (message != null && !message.isBlank()) {
+            int separatorIndex = message.indexOf(":");
+            if (separatorIndex >= 0 && separatorIndex + 1 < message.length()) {
+                return message.substring(separatorIndex + 1).trim();
+            }
+            return message;
+        }
+
+        return "Unexpected error";
     }
 
     private String buildDataIntegrityMessage(DataIntegrityViolationException ex) {
