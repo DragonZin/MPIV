@@ -16,7 +16,7 @@ import com.mpiv.mpiv.dtos.PageResponse;
 import com.mpiv.mpiv.dtos.PastureSummaryDTO;
 import com.mpiv.mpiv.dtos.SatelliteImageRequestDTO;
 import com.mpiv.mpiv.dtos.SatelliteImageResponseDTO;
-import com.mpiv.mpiv.dtos.VegetationIndexRequestDTO;
+import com.mpiv.mpiv.dtos.VegetationIndexNestedRequestDTO;
 import com.mpiv.mpiv.models.Pasture;
 import com.mpiv.mpiv.models.SatelliteImage;
 import com.mpiv.mpiv.models.VegetationIndex;
@@ -98,7 +98,7 @@ public class SatelliteImageService {
         configureIndices(image, request.getVegetationIndices());
     }
 
-    private void configureIndices(SatelliteImage image, List<VegetationIndexRequestDTO> indices) {
+    private void configureIndices(SatelliteImage image, List<VegetationIndexNestedRequestDTO> indices) {
         if (indices == null || indices.isEmpty()) {
             if (image.getIndices() != null) {
                 image.getIndices().clear();
@@ -119,7 +119,7 @@ public class SatelliteImageService {
         image.getIndices().addAll(prepared);
     }
 
-    private VegetationIndex prepareIndex(SatelliteImage image, VegetationIndexRequestDTO index) {
+    private VegetationIndex prepareIndex(SatelliteImage image, VegetationIndexNestedRequestDTO index) {
         if (index == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vegetation index data is required");
         }
