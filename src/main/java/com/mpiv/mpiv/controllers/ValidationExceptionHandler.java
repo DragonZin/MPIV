@@ -5,16 +5,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @ControllerAdvice
 public class ValidationExceptionHandler {
+
+    private static final Pattern DUPLICATE_KEY_PATTERN = Pattern.compile("Key \\(([^)]+)\\)=\\(([^)]+)\\)");
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationException(MethodArgumentNotValidException ex) {
@@ -34,5 +39,66 @@ public class ValidationExceptionHandler {
 
         body.put("errors", errors);
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", OffsetDateTime.now());
+        body.put("status", status.value());
+        body.put("error", status.getReasonPhrase());
+        body.put("message", buildDataIntegrityMessage(ex));
+
+        return ResponseEntity.status(status).body(body);
+    }
+
+    private String buildDataIntegrityMessage(DataIntegrityViolationException ex) {
+        Throwable rootCause = ex.getMostSpecificCause();
+        String rootMessage = rootCause != null ? rootCause.getMessage() : null;
+
+        if (rootMessage != null) {
+            Matcher matcher = DUPLICATE_KEY_PATTERN.matcher(rootMessage);
+            if (matcher.find()) {
+                String column = matcher.group(1);
+                String value = matcher.group(2);
+                String fieldName = mapColumnToField(column);
+                return String.format("Value \"%s\" for field \"%s\" is already in use.", value, fieldName);
+            }
+        }
+
+        String message = ex.getMessage();
+        return message != null ? message : "Data integrity violation.";
+    }
+
+    private String mapColumnToField(String column) {
+        if ("tax_id".equalsIgnoreCase(column)) {
+            return "taxId";
+        }
+        return toCamelCase(column);
+    }
+
+    private String toCamelCase(String value) {
+        StringBuilder builder = new StringBuilder();
+        boolean upperCaseNext = false;
+
+        for (char current : value.toCharArray()) {
+            if (current == '_') {
+                upperCaseNext = true;
+                continue;
+            }
+
+            if (builder.length() == 0) {
+                builder.append(Character.toLowerCase(current));
+            } else if (upperCaseNext) {
+                builder.append(Character.toUpperCase(current));
+                upperCaseNext = false;
+            } else {
+                builder.append(current);
+            }
+        }
+
+        return builder.toString();
     }
 }
