@@ -2,7 +2,7 @@
 @accept = application/json
 @contentType = application/json
 @satelliteImageId = 1
-@pastureId = 14
+@pastureId = 1
 
 ### 1) Listar imagens de satélite (paginado)
 GET {{baseUrl}}/api/satellite-image?page=0&size=5&sort=captureDate,desc
