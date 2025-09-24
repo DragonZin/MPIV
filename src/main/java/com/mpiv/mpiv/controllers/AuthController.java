@@ -57,7 +57,7 @@ public class AuthController {
             AuthResponseDTO response = new AuthResponseDTO();
             response.setToken(token);
             response.setUser(userService.toDto(user));
-
+            
             return ResponseEntity.ok(response);
         } catch (BadCredentialsException ex) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
