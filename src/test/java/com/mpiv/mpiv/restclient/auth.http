@@ -1,8 +1,8 @@
 @baseUrl = http://localhost:8080
 @accept = application/json
 @contentType = application/json
-@username = usuario@example.com
-@password = senhaSuperSecreta123
+@email = farmer@test.com
+@password = SenhaForte123
 
 ### 1) Realizar login no Cognito via API do MPIV
 POST {{baseUrl}}/auth/login
@@ -10,7 +10,7 @@ Content-Type: {{contentType}}
 Accept: {{accept}}
 
 {
-  "username": "{{username}}",
+  "email": "{{email}}",
   "password": "{{password}}"
 }
 
