@@ -1,7 +1,5 @@
 package com.mpiv.mpiv.services;
 
-import java.util.stream.Collectors;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -12,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.mpiv.mpiv.dtos.FarmerRequestDTO;
 import com.mpiv.mpiv.dtos.FarmerResponseDTO;
 import com.mpiv.mpiv.dtos.PageResponse;
-import com.mpiv.mpiv.dtos.PastureResponseDTO;
+import com.mpiv.mpiv.mappers.FarmerMapper;
 import com.mpiv.mpiv.models.Farmer;
 import com.mpiv.mpiv.repositories.FarmerRepository;
 
@@ -21,17 +19,19 @@ import com.mpiv.mpiv.repositories.FarmerRepository;
 public class FarmerService {
 
     private final FarmerRepository farmerRepository;
+    private final FarmerMapper farmerMapper;
 
-    public FarmerService(FarmerRepository farmerRepository) {
+    public FarmerService(FarmerRepository farmerRepository, FarmerMapper farmerMapper) {
         this.farmerRepository = farmerRepository;
+        this.farmerMapper = farmerMapper;
     }
 
     public PageResponse<FarmerResponseDTO> findAll(Pageable pageable) {
         Page<Farmer> page = farmerRepository.findAll(pageable);
 
         var content = page.getContent().stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
+                .map(farmerMapper::toDto)
+                .toList();
 
         return new PageResponse<>(
             content,
@@ -46,7 +46,7 @@ public class FarmerService {
 
     public FarmerResponseDTO findById(Long id) {
         return farmerRepository.findById(id)
-                .map(this::toDto)
+                .map(farmerMapper::toDto)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found"));
     }
 
@@ -56,7 +56,7 @@ public class FarmerService {
         farmer.setTaxId(request.getTaxId());
 
         Farmer saved = farmerRepository.save(farmer);
-        return toDto(saved);
+        return farmerMapper.toDto(saved);
     }
 
     public FarmerResponseDTO update(Long id, FarmerRequestDTO request) {
@@ -67,7 +67,7 @@ public class FarmerService {
         existing.setTaxId(request.getTaxId());
 
         Farmer saved = farmerRepository.save(existing);
-        return toDto(saved);
+        return farmerMapper.toDto(saved);
     }
 
     public void delete(Long id) {
@@ -75,31 +75,5 @@ public class FarmerService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Farmer not found");
         }
         farmerRepository.deleteById(id);
-    }
-
-    // ---- Mapper ----
-    private FarmerResponseDTO toDto(Farmer farmer) {
-        FarmerResponseDTO dto = new FarmerResponseDTO();
-        dto.setId(farmer.getId());
-        dto.setCreatedAt(farmer.getCreatedAt());
-        dto.setUpdatedAt(farmer.getUpdatedAt());
-        dto.setName(farmer.getName());
-        dto.setTaxId(farmer.getTaxId());
-
-        if (farmer.getPastures() != null) {
-            dto.setPastures(
-                farmer.getPastures().stream().map(p -> {
-                    PastureResponseDTO pd = new PastureResponseDTO();
-                    pd.setId(p.getId());
-                    pd.setCreatedAt(p.getCreatedAt());
-                    pd.setUpdatedAt(p.getUpdatedAt());
-                    pd.setName(p.getName());
-                    pd.setAreaHectares(p.getAreaHectares());
-                    pd.setLocation(p.getLocation());
-                    return pd;
-                }).collect(Collectors.toList())
-            );
-        }
-        return dto;
     }
 }

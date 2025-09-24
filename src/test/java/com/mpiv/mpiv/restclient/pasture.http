@@ -1,6 +1,22 @@
 @baseUrl = http://localhost:8080
 @accept = application/json
 @contentType = application/json
+
+### Autenticar (caso ainda não tenha token)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+Accept: {{accept}}
+
+{
+  "email": "farmer@test.com",
+  "password": "SenhaForte123"
+}
+
+> {% client.global.set("token", response.body.token); %}
+
+@token = {{token}}
+@authorization = Bearer {{token}}
 @pastureId = 1
 @farmerId = 1
 @satelliteImageId = 1
@@ -8,19 +24,23 @@
 ### 1) Listar pastos paginado
 GET {{baseUrl}}/api/pasture?page=0&size=5&sort=name,asc
 Accept: {{accept}}
+Authorization: {{authorization}}
 
 ### 1b) Outra ordenação (por createdAt desc)
 GET {{baseUrl}}/api/pasture?page=0&size=5&sort=createdAt,desc
 Accept: {{accept}}
+Authorization: {{authorization}}
 
 ### 2) Buscar pasto por ID
 GET {{baseUrl}}/api/pasture/{{pastureId}}
 Accept: {{accept}}
+Authorization: {{authorization}}
 
 ### 3) Criar um pasto (referenciando farmer existente)
 POST {{baseUrl}}/api/pasture
 Content-Type: {{contentType}}
 Accept: {{accept}}
+Authorization: {{authorization}}
 
 {
   "name": "Pasture Test",
@@ -33,6 +53,7 @@ Accept: {{accept}}
 PUT {{baseUrl}}/api/pasture/{{pastureId}}
 Content-Type: {{contentType}}
 Accept: {{accept}}
+Authorization: {{authorization}}
 
 {
   "name": "Pasture Atualizado",
@@ -44,3 +65,4 @@ Accept: {{accept}}
 ### 5) Deletar um pasto
 DELETE {{baseUrl}}/api/pasture/{{pastureId}}
 Accept: {{accept}}
+Authorization: {{authorization}}

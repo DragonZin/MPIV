@@ -9,5 +9,6 @@ import lombok.EqualsAndHashCode;
 public class FarmerResponseDTO extends BaseResponseDTO {
     private String name;
     private String taxId;
+    private String email;
     private List<PastureResponseDTO> pastures;
 }
