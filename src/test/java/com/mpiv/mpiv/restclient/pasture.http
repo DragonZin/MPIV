@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:8080
 @accept = application/json
 @contentType = application/json
-@pastureId = 5
+@pastureId = 1
 @farmerId = 1
 @satelliteImageId = 1
 
@@ -26,7 +26,7 @@ Accept: {{accept}}
   "name": "Pasture Test",
   "areaHectares": 15.5,
   "location": "Talhão Norte",
-  "farmerId": {{farmerId}}
+  "farmer": {{farmerId}}
 }
 
 ### 4) Atualizar um pasto existente (PUT)
