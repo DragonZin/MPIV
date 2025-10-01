@@ -45,8 +45,9 @@ public class UserService {
         return farmerMapper.toDto(saved);
     }
 
+    @Transactional(readOnly = true)
     public User getEntityByEmail(String email) {
-        return userRepository.findByEmailIgnoreCase(email)
+        return userRepository.findWithPasturesByEmailIgnoreCase(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
