@@ -6,6 +6,8 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -78,18 +80,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 logger.warn("Invalid JWT token detected: method={}, path={}, error={}",
                         request.getMethod(), request.getRequestURI(), ex.getMessage());
 
-                if (!response.isCommitted()) {
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType("application/json");
+                writeUnauthorizedResponse(response, ex.getMessage());
+                return;
+            } catch (AuthenticationException | DataAccessException ex) {
+                logger.warn("Authentication failure while processing JWT: method={}, path={}, error={}",
+                        request.getMethod(), request.getRequestURI(), ex.getMessage());
 
-                    Map<String, Object> errorBody = Map.of(
-                            "error", "invalid_token",
-                            "message", ex.getMessage());
+                writeUnauthorizedResponse(response, ex.getMessage());
+                return;
+            } catch (RuntimeException ex) {
+                logger.debug("Unexpected error while processing JWT: method={}, path={}",
+                        request.getMethod(), request.getRequestURI(), ex);
 
-                    response.getWriter().write(OBJECT_MAPPER.writeValueAsString(errorBody));
-                    response.getWriter().flush();
-                }
-
+                writeUnauthorizedResponse(response, ex.getMessage());
                 return;
             }
         }
@@ -112,5 +115,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return path.equals(prefix) || path.startsWith(prefix + "/");
         }
         return path.equals(pattern);
+    }
+
+    private void writeUnauthorizedResponse(HttpServletResponse response, String message) throws IOException {
+        if (response.isCommitted()) {
+            return;
+        }
+
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+
+        String safeMessage = (message == null || message.isBlank()) ? "Unauthorized" : message;
+
+        Map<String, Object> errorBody = Map.of(
+                "error", "invalid_token",
+                "message", safeMessage);
+
+        response.getWriter().write(OBJECT_MAPPER.writeValueAsString(errorBody));
+        response.getWriter().flush();
     }
 }
