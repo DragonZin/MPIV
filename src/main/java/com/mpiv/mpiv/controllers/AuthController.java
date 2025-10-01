@@ -24,8 +24,16 @@ import com.mpiv.mpiv.services.UserService;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "Autenticação", description = "Endpoints públicos para registro e login")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -41,12 +49,31 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @Operation(summary = "Registrar usuário", description = "Cria um novo usuário e produtor associado")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "201",
+            description = "Usuário registrado",
+            content = @Content(schema = @Schema(implementation = FarmerResponseDTO.class))
+        ),
+        @ApiResponse(responseCode = "400", description = "Dados inválidos")
+    })
     public ResponseEntity<FarmerResponseDTO> register(@Valid @RequestBody UserRequestDTO request) {
         FarmerResponseDTO response = userService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Autenticar usuário", description = "Realiza login e retorna o token JWT")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Login realizado",
+            content = @Content(schema = @Schema(implementation = AuthResponseDTO.class))
+        ),
+        @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+        @ApiResponse(responseCode = "401", description = "Credenciais inválidas")
+    })
     public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody AuthRequestDTO authRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -66,6 +93,15 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    @Operation(summary = "Detalhes do usuário autenticado", description = "Retorna o produtor associado ao token JWT informado")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Usuário encontrado",
+            content = @Content(schema = @Schema(implementation = FarmerResponseDTO.class))
+        ),
+        @ApiResponse(responseCode = "401", description = "Não autenticado")
+    })
     public ResponseEntity<FarmerResponseDTO> me(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not authenticated");
