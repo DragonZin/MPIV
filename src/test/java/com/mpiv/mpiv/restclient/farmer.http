@@ -25,9 +25,8 @@ Accept: {{accept}}
   "password": "SenhaForte123"
 }
 
-> {% client.global.set("token", response.body.token); %}
-
-@token = {{token}}
+### Use o token retornado na próxima requisição
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmYXJtZXJAdGVzdC5jb20iLCJpYXQiOjE3NTkzNDExMzQsImV4cCI6MTc1OTM0NDczNH0.LlaME3ZM6lEM3d9cFJKA4dtvgzOCXLbOf2LGZPMMJ4U
 @authorization = Bearer {{token}}
 @farmerId = 1
 

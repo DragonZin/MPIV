@@ -36,6 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String[] WHITELISTED_PATTERNS = {
             "/",
             "/index.html",
+            "/error",
             "/v3/api-docs",
             "/v3/api-docs/**",
             "/swagger-ui.html",

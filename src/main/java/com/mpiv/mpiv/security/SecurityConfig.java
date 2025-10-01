@@ -43,7 +43,8 @@ public class SecurityConfig {
             "/swagger-resources/**",
             "/webjars/**",
             "/index.html",
-            "/"
+            "/",
+            "/error"
     };
 
     @Bean
