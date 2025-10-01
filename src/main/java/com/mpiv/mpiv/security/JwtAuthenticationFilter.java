@@ -1,9 +1,11 @@
 package com.mpiv.mpiv.security;
 
 import java.io.IOException;
-
 import java.util.Arrays;
+import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -25,6 +28,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
 
     private static final String[] WHITELISTED_PATTERNS = {
             "/",
@@ -66,8 +73,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
                 }
-            } catch (JWTVerificationException ignored) {
-                // Token inválido, segue sem autenticação
+            } catch (JWTVerificationException ex) {
+                logger.warn("Invalid JWT token detected: method={}, path={}, error={}",
+                        request.getMethod(), request.getRequestURI(), ex.getMessage());
+
+                if (!response.isCommitted()) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json");
+
+                    Map<String, Object> errorBody = Map.of(
+                            "error", "invalid_token",
+                            "message", ex.getMessage());
+
+                    response.getWriter().write(OBJECT_MAPPER.writeValueAsString(errorBody));
+                    response.getWriter().flush();
+                }
+
+                return;
             }
         }
 
