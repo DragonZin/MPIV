@@ -38,3 +38,21 @@ O projeto é baseado em **4 entidades principais**:
 - **Spring Data JPA**
 - **Lombok**
 - **Maven**
+- **SpringDoc OpenAPI**
+
+---
+
+## 📘 Documentação da API
+
+A aplicação expõe uma documentação interativa gerada automaticamente com o **Swagger UI**. Para acessá-la:
+
+1. Inicie a aplicação (por exemplo com `./mvnw spring-boot:run`).
+2. Abra o navegador e acesse [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
+
+### Exemplos de uso
+
+- **Autenticação:** utilize o endpoint `POST /auth/login` para obter um token JWT. O corpo deve conter `email` e `password` conforme especificado na documentação.
+- **Produtores:** operações CRUD disponíveis em `/api/farmer`. Ex.: `GET /api/farmer` retorna a listagem paginada.
+- **Pastagens e análises:** endpoints `/api/pasture`, `/api/satellite-image` e `/api/vegetation-index` permitem cadastrar e consultar os dados monitorados.
+
+A interface interativa descreve os modelos de requisição e resposta, incluindo exemplos e códigos de retorno para cada operação.
