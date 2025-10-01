@@ -45,7 +45,6 @@ public class SatelliteImageRequestDTO {
     @Schema(description = "Longitude central da área capturada", example = "-47.882778")
     private Double longitude;
 
-    @ArraySchema(schema = @Schema(implementation = VegetationIndexNestedRequestDTO.class),
-        description = "Índices de vegetação calculados a partir da imagem")
+    @ArraySchema(schema = @Schema(description = "Índices de vegetação calculados a partir da imagem", implementation = VegetationIndexNestedRequestDTO.class))
     private List<@Valid VegetationIndexNestedRequestDTO> vegetationIndices;
 }

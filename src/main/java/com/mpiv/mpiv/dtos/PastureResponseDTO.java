@@ -24,11 +24,9 @@ public class PastureResponseDTO extends BaseResponseDTO {
     @Schema(description = "Produtor responsável pela pastagem")
     private FarmerSummaryDTO farmer;
 
-    @ArraySchema(schema = @Schema(implementation = VegetationIndexResponseDTO.class),
-        description = "Índices de vegetação associados")
+    @ArraySchema(schema = @Schema(description = "Índices de vegetação associados", implementation = VegetationIndexResponseDTO.class))
     private List<VegetationIndexResponseDTO> vegetationIndices;
 
-    @ArraySchema(schema = @Schema(implementation = SatelliteImageResponseDTO.class),
-        description = "Imagens de satélite relacionadas")
+    @ArraySchema(schema = @Schema(description = "Imagens de satélite relacionadas", implementation = SatelliteImageResponseDTO.class))
     private List<SatelliteImageResponseDTO> satelliteImages;
 }

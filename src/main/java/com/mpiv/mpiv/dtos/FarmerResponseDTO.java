@@ -21,7 +21,6 @@ public class FarmerResponseDTO extends BaseResponseDTO {
     @Schema(description = "E-mail cadastrado para o produtor", example = "maria@exemplo.com")
     private String email;
 
-    @ArraySchema(schema = @Schema(implementation = PastureResponseDTO.class),
-        description = "Lista de pastagens associadas ao produtor")
+    @ArraySchema(schema = @Schema(description = "Lista de pastagens associadas ao produtor", implementation = PastureResponseDTO.class))
     private List<PastureResponseDTO> pastures;
 }
