@@ -48,3 +48,24 @@ O projeto é baseado em **4 entidades principais**:
 A aplicação expõe uma documentação interativa gerada automaticamente com o **Swagger UI**. Para acessá-la:
 
 1. Acesse [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
+
+---
+
+## 🌐 API complementar em Node.js + MongoDB
+
+Além da API principal em Spring Boot, o projeto agora conta com uma API desenvolvida em **Node.js + Express**, utilizando **MongoDB** para registrar sessões de pastejo em campo:
+
+- Código-fonte disponível em [`node-api/`](node-api/).
+- CRUD completo da entidade `GrazingSession`, modelada com `mongoose`.
+- Endpoints REST documentados no [README dedicado](node-api/README.md).
+
+### Como executar
+
+```bash
+cd node-api
+npm install
+cp .env.example .env
+npm run dev
+```
+
+A API estará disponível em `http://localhost:4000` (configurável via `.env`).
