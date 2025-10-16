@@ -89,7 +89,3 @@ classDiagram
       +String notes
     }
 ```
-
-## 📄 Licença
-
-Este projeto segue a licença MIT, assim como o repositório principal.
