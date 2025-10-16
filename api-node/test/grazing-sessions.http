@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:4000
+@resource = {{baseUrl}}/api/grazing-sessions
+@grazingSessionId = 68f1331da2a9be23bccd399b
+
+### Health check
+GET {{baseUrl}}/health
+
+### List all grazing sessions
+GET {{resource}}
+
+### Create a new grazing session
+POST {{resource}}
+Content-Type: application/json
+
+{
+  "pastureName": "Talhao Demonstrativo",
+  "herdSize": 80,
+  "startDate": "2024-06-10",
+  "endDate": "2024-06-14",
+  "averageVegetationIndex": 0.72,
+  "notes": "Pastejo controlado com suplementacao a pasto."
+}
+
+###
+> {% client.global.set("grazingSessionId", response.body._id); %}
+
+### Retrieve a grazing session by ID
+GET {{resource}}/{{grazingSessionId}}
+
+### Update a grazing session
+PUT {{resource}}/{{grazingSessionId}}
+Content-Type: application/json
+
+{
+  "pastureName": "Talhao Demonstrativo",
+  "herdSize": 90,
+  "startDate": "2024-06-10",
+  "endDate": "2024-06-18",
+  "averageVegetationIndex": 0.75,
+  "notes": "Lote ajustado apos avaliacao."
+}
+
+### Delete a grazing session
+DELETE {{resource}}/{{grazingSessionId}}
