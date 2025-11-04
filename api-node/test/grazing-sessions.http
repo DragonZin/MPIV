@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:4000
 @resource = {{baseUrl}}/api/grazing-sessions
-@grazingSessionId = 68f1331da2a9be23bccd399b
+@grazingSessionId = 68f7c155af4b0d3ef09557b1
 
 ### Health check
 GET {{baseUrl}}/health
@@ -13,7 +13,7 @@ POST {{resource}}
 Content-Type: application/json
 
 {
-  "pastureName": "Talhao Demonstrativo",
+  "pastureName": "Talhao Demonstrativo3",
   "herdSize": 80,
   "startDate": "2024-06-10",
   "endDate": "2024-06-14",
@@ -32,7 +32,7 @@ PUT {{resource}}/{{grazingSessionId}}
 Content-Type: application/json
 
 {
-  "pastureName": "Talhao Demonstrativo",
+  "pastureName": "Talhao Demonstrativo5",
   "herdSize": 90,
   "startDate": "2024-06-10",
   "endDate": "2024-06-18",
