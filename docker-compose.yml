@@ -11,16 +11,6 @@ services:
     networks:
       - mpiv-network
 
-  mongo:
-    image: mongo:7.0
-    container_name: mpiv-mongo
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
-    networks:
-      - mpiv-network
-
   postgres:
     image: postgres:16
     container_name: mpiv-postgres
@@ -55,11 +45,10 @@ services:
     build:
       context: ./api-node
     image: mpiv-api-node
-    depends_on:
-      - mongo
     environment:
       PORT: 4000
-      MONGODB_URI: mongodb://mongo:27017/mpiv
+      MONGODB_URI: mongodb+srv://admin:erro404@cluster0.grog9i4.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+      NODE_ENV: production
     ports:
       - "4000:4000"
     networks:
