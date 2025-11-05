@@ -10,4 +10,9 @@ const start = async () => {
   })
 }
 
+process.on('unhandledRejection', err => {
+  console.error('Erro não tratado:', err);
+  process.exit(1);
+});
+
 start()

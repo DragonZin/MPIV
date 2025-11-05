@@ -45,10 +45,9 @@ services:
     build:
       context: ./api-node
     image: mpiv-api-node
-    environment:
-      PORT: 4000
-      MONGODB_URI: mongodb+srv://admin:erro404@cluster0.grog9i4.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
-      NODE_ENV: production
+
+    env_file:
+    - .env
     ports:
       - "4000:4000"
     networks:
