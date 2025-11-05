@@ -17,6 +17,7 @@ const connectToDatabase = async () => {
     await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 20000,
       maxPoolSize: 10,
+      dbName: process.env.MONGO_DB || 'mpiv',
     });
     console.log('MongoDB conectado com sucesso!');
   } catch (error) {
