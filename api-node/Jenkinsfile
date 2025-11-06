@@ -1,0 +1,20 @@
+#!/usr/bin/env groovy
+
+def run() {
+  dir('api-node') {
+    def image = docker.build("api-node:${env.BUILD_NUMBER}", '.')
+
+    image.inside {
+      if (fileExists('package-lock.json') || fileExists('npm-shrinkwrap.json')) {
+        sh 'npm ci'
+      } else {
+        sh 'npm install'
+      }
+      sh 'npm run lint'
+    }
+
+    sh "docker image rm ${image.id} || true"
+  }
+}
+
+return this
