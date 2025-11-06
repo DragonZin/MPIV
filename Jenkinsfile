@@ -75,7 +75,7 @@ pipeline {
       steps {
         script {
           def apiNodePipeline = load('api-node/Jenkinsfile')
-          apiNodePipeline.run()
+          apiNodePipeline.execute()
         }
       }
     }
@@ -84,7 +84,7 @@ pipeline {
       steps {
         script {
           def apiSpringPipeline = load('api-spring/Jenkinsfile')
-          apiSpringPipeline.run()
+          apiSpringPipeline.execute()
         }
       }
     }
