@@ -20,45 +20,20 @@ pipeline {
       }
     }
 
-    stage('Node API - Install & Lint') {
-      agent {
-        docker {
-          image 'node:20-alpine'
-          // Cache de npm no host p/ acelerar builds
-          args '-v $HOME/.npm:/root/.npm'
-          reuseNode true
-        }
-      }
-      environment {
-        NPM_CONFIG_CACHE = '/root/.npm'
-      }
+    stage('Node API') {
       steps {
-        dir('api-node') {
-          sh '''
-            if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
-              npm ci
-            else
-              npm install
-            fi
-            npm run lint
-          '''
+        script {
+          def apiNodePipeline = load('api-node/Jenkinsfile')
+          apiNodePipeline.run()
         }
       }
     }
 
-    stage('Spring API - Build & Test') {
-      agent {
-        docker {
-          image 'maven:3.9.9-eclipse-temurin-17'
-          // Cache do Maven no host
-          args '-v $HOME/.m2:/root/.m2'
-          reuseNode true
-        }
-      }
+    stage('Spring API') {
       steps {
-        dir('api-spring') {
-          // Usando o Maven da imagem; dispensa mvnw/chmod
-          sh 'mvn -B -ntp clean verify'
+        script {
+          def apiSpringPipeline = load('api-spring/Jenkinsfile')
+          apiSpringPipeline.run()
         }
       }
     }
