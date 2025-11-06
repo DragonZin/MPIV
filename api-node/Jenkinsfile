@@ -1,6 +1,6 @@
 #!/usr/bin/env groovy
 
-def run() {
+def execute() {
   dir('api-node') {
     def image = docker.build("api-node:${env.BUILD_NUMBER}", '.')
 
