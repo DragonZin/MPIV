@@ -2,13 +2,12 @@
 
 def execute() {
   dir('api-spring') {
-    def image = docker.build("api-spring:${env.BUILD_NUMBER}", '.')
+  // Build & Test com Maven dentro de container
+  docker.image('maven:3.9.7-eclipse-temurin-21').inside('-v $HOME/.m2:/root/.m2') {
+  sh 'mvn -B -ntp clean verify'
+  }
 
-    image.inside {
-      sh 'mvn -B -ntp clean verify'
-    }
-
-    sh "docker image rm ${image.id} || true"
+  sh "docker build -t api-spring:${env.BUILD_NUMBER} ."
   }
 }
 
