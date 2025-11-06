@@ -1,45 +1,10 @@
 services:
-  nginx:
-    image: nginx:1.27-alpine
-    ports:
-      - "80:80"
-    depends_on:
-      - api-spring
-      - api-node
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    networks:
-      - mpiv-network
-
-  postgres:
-    image: postgres:16
-    container_name: mpiv-postgres
-    environment:
-      POSTGRES_DB: mpivdb
-      POSTGRES_USER: mpiv
-      POSTGRES_PASSWORD: mpivpass
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    networks:
-      - mpiv-network
-
   api-spring:
     build:
       context: ./api-spring
     image: mpiv-api-spring
-    depends_on:
-      - postgres
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mpivdb
-      SPRING_DATASOURCE_USERNAME: mpiv
-      SPRING_DATASOURCE_PASSWORD: mpivpass
-      SPRING_JPA_HIBERNATE_DDL_AUTO: none
     ports:
       - "8080:8080"
-    networks:
-      - mpiv-network
 
   api-node:
     build:
@@ -47,15 +12,11 @@ services:
     image: mpiv-api-node
 
     env_file:
-    - .env
+      - .env
     ports:
       - "4000:4000"
     networks:
       - mpiv-network
-
-volumes:
-  mongo-data:
-  postgres-data:
 
 networks:
   mpiv-network:
