@@ -1,5 +1,3 @@
-@Library('') _
-
 import groovy.json.JsonOutput
 
 pipeline {
@@ -26,7 +24,7 @@ pipeline {
     stage('Gather metadata') {
       steps {
         script {
-          // Pega infos do git de forma resiliente (não falha o build se faltar algo)
+          // Git info (resiliente)
           env.GIT_BRANCH = sh(script: "git rev-parse --abbrev-ref HEAD || true", returnStdout: true).trim()
           env.GIT_COMMIT = sh(script: "git rev-parse --short HEAD || true", returnStdout: true).trim()
           env.GIT_AUTHOR_NAME  = sh(script: "git --no-pager show -s --format='%an' ${env.GIT_COMMIT} || true", returnStdout: true).trim()
@@ -56,7 +54,7 @@ pipeline {
             env.CHANGES_HTML = "<ul style='padding-left:18px;margin:8px 0 0 0'>${list}</ul>"
           }
 
-          // Duração “humana” sem classes externas (evita aprovações no sandbox)
+          // Duração “humana” sem libs externas
           def ms = System.currentTimeMillis() - currentBuild.getStartTimeInMillis()
           def secs = (ms / 1000) as long
           def h = (secs / 3600) as long
