@@ -17,4 +17,5 @@ COPY --from=build /workspace/app/target/*.jar app.jar
 
 EXPOSE 8080
 
+ENTRYPOINT []
 CMD ["java", "-jar", "app.jar"]

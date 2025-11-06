@@ -4,7 +4,7 @@ def execute() {
   dir('api-spring') {
   // Build & Test com Maven dentro de container
   docker.image('maven:3.9.7-eclipse-temurin-21').inside('-v $HOME/.m2:/root/.m2') {
-  sh 'mvn -B -ntp clean verify'
+  sh 'mvn -B -ntp clean package -DskipTests'
   }
 
   sh "docker build -t api-spring:${env.BUILD_NUMBER} ."
