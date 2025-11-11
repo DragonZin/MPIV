@@ -7,11 +7,11 @@ RUN apk add --no-cache ca-certificates && update-ca-certificates
 COPY package*.json ./
 RUN npm ci --only=production
 
-COPY src ./src
+COPY . .
 
 ENV NODE_ENV=production \
     PORT=4000
 
 EXPOSE 4000
 
-CMD ["node", "src/server.js"]
+CMD ["node", "--env-file=.env", "src/server.js"]
