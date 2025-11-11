@@ -2,17 +2,85 @@
 
 def execute() {
   dir('api-node') {
-    def image = docker.build("api-node:${env.BUILD_NUMBER}", '.')
+    final String APP_NAME = 'api-node'
+    final String CONTAINER_NAME = APP_NAME
+    final int    PORT = 3000 // troque se seu app expõe outra porta
 
+    def currentBuild  = env.BUILD_NUMBER.toInteger()
+    def previousBuild = currentBuild - 1
+
+    // (Opcional) Remover a imagem do build anterior ANTES (não falha se não existir)
+    if (previousBuild >= 1) {
+      sh """
+        set +e
+        if docker images ${APP_NAME}:${previousBuild} -q >/dev/null 2>&1; then
+          echo "Removendo imagem antiga: ${APP_NAME}:${previousBuild}"
+          docker rmi ${APP_NAME}:${previousBuild} || true
+        else
+          echo "Nenhuma imagem anterior para remover"
+        fi
+        set -e
+      """
+    }
+
+    // Build da imagem atual com Dockerfile do repo
+    def image = docker.build("${APP_NAME}:${currentBuild}", '.')
+
+    // (Opcional) Rodar deps/testes dentro de um container efêmero dessa imagem
     image.inside {
       if (fileExists('package-lock.json') || fileExists('npm-shrinkwrap.json')) {
         sh 'npm ci'
       } else {
         sh 'npm install'
       }
+      // sh 'npm test' // descomente se quiser rodar testes
     }
 
+    // Para e remove contêiner antigo com o mesmo nome (se existir)
+    sh """
+      set +e
+      old_id=\$(docker ps -aq -f name=^/${CONTAINER_NAME}\$)
+      if [ -n "\$old_id" ]; then
+        echo "Parando e removendo contêiner antigo: ${CONTAINER_NAME}"
+        docker rm -f "\$old_id"
+      else
+        echo "Nenhum contêiner antigo chamado ${CONTAINER_NAME} em execução."
+      fi
+      set -e
+    """
+
+    // Sobe novo contêiner com a imagem recém-buildada
+    sh """
+      echo "Subindo novo contêiner: ${CONTAINER_NAME} com imagem ${APP_NAME}:${currentBuild}"
+      docker run -d \\
+        --name ${CONTAINER_NAME} \\
+        --restart unless-stopped \\
+        -e NODE_ENV=production \\
+        -p ${PORT}:${PORT} \\
+        ${APP_NAME}:${currentBuild}
+    """
+
+    // (Opcional) Verificação simples de saúde: tenta conectar na porta
+    sh """
+      set +e
+      echo "Aguardando serviço responder na porta ${PORT}..."
+      for i in \$(seq 1 30); do
+        if docker exec ${CONTAINER_NAME} sh -c "nc -z 127.0.0.1 ${PORT}" >/dev/null 2>&1; then
+          echo "Serviço respondeu na porta ${PORT}."
+          exit 0
+        fi
+        sleep 1
+      done
+      echo "Aviso: não consegui verificar a subida do serviço (timeout)."
+      set -e
+      true
+    """
+
+    // Remove imagem intermediária criada pelo docker.build (não a tag final)
     sh "docker image rm ${image.id} || true"
+
+    // (Opcional) Limpa layers órfãs
+    sh "docker image prune -f || true"
   }
 }
 

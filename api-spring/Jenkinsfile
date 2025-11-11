@@ -2,12 +2,84 @@
 
 def execute() {
   dir('api-spring') {
-  // Build & Test com Maven dentro de container
-  docker.image('maven:3.9.7-eclipse-temurin-21').inside('-v $HOME/.m2:/root/.m2') {
-  sh 'mvn -B -ntp clean package -DskipTests'
-  }
+    final String APP_NAME = 'api-spring'
+    final String CONTAINER_NAME = APP_NAME
+    final int    PORT = 8080
 
-  sh "docker build -t api-spring:${env.BUILD_NUMBER} ."
+    // Build & Test com Maven dentro de container
+    docker.image('maven:3.9.7-eclipse-temurin-21').inside('-v $HOME/.m2:/root/.m2') {
+      sh 'mvn -B -ntp clean package -DskipTests'
+    }
+
+    // Calcula o número do build anterior (para tentar remover a imagem antiga)
+    def currentBuild = env.BUILD_NUMBER.toInteger()
+    def previousBuild = currentBuild - 1
+
+    // Tenta remover contêiner antigo (mesmo nome) se existir
+    sh """
+      set +e
+      old_id=\$(docker ps -aq -f name=^/${CONTAINER_NAME}\$)
+      if [ -n "\$old_id" ]; then
+        echo "Parando e removendo contêiner antigo: ${CONTAINER_NAME}"
+        docker rm -f "\$old_id"
+      else
+        echo "Nenhum contêiner antigo chamado ${CONTAINER_NAME} em execução."
+      fi
+      set -e
+    """
+
+    // Build da nova imagem
+    sh "docker build -t ${APP_NAME}:${currentBuild} ."
+
+    // Sobe novo contêiner
+    sh """
+      echo "Subindo novo contêiner: ${CONTAINER_NAME} com imagem ${APP_NAME}:${currentBuild}"
+      docker run -d \\
+        --name ${CONTAINER_NAME} \\
+        --restart unless-stopped \\
+        -p ${PORT}:${PORT} \\
+        ${APP_NAME}:${currentBuild}
+    """
+
+    // (Opcional) Espera simples o serviço responder (ajuste a URL/porta se precisar)
+    sh """
+      set +e
+      echo "Aguardando serviço responder na porta ${PORT}..."
+      for i in \$(seq 1 30); do
+        if docker exec ${CONTAINER_NAME} sh -c "nc -z 127.0.0.1 ${PORT}" >/dev/null 2>&1; then
+          echo "Serviço respondeu na porta ${PORT}."
+          exit 0
+        fi
+        sleep 1
+      done
+      echo "Aviso: não consegui verificar a subida do serviço (timeout)."
+      set -e
+      true
+    """
+
+    // Remove imagem anterior (se existir e se previousBuild >= 1)
+    if (previousBuild >= 1) {
+      sh """
+        set +e
+        if docker images ${APP_NAME}:${previousBuild} -q >/dev/null 2>&1; then
+          img_id=\$(docker images -q ${APP_NAME}:${previousBuild})
+          if [ -n "\$img_id" ]; then
+            echo "Removendo imagem antiga: ${APP_NAME}:${previousBuild}"
+            docker rmi "\$img_id" || true
+          fi
+        else
+          echo "Nenhuma imagem ${APP_NAME}:${previousBuild} para remover."
+        fi
+        set -e
+      """
+    }
+
+    // (Opcional) Limpa imagens dangling para não acumular camadas
+    sh """
+      set +e
+      docker image prune -f >/dev/null 2>&1 || true
+      set -e
+    """
   }
 }
 
