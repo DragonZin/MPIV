@@ -88,6 +88,15 @@ pipeline {
         }
       }
     }
+
+    stage('FrontEnd') {
+      steps {
+        script {
+          def frontEndPipeline = load('frontend/Jenkinsfile')
+          frontEndPipeline.execute()
+        }
+      }
+    }
   }
 
   post {
