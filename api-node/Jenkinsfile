@@ -4,7 +4,7 @@ def execute() {
   dir('api-node') {
     final String APP_NAME = 'api-node'
     final String CONTAINER_NAME = APP_NAME
-    final int    PORT = 3000 // troque se seu app expõe outra porta
+    final int    PORT = 4000 // troque se seu app expõe outra porta
 
     def currentBuild  = env.BUILD_NUMBER.toInteger()
     def previousBuild = currentBuild - 1
