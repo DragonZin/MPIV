@@ -1,0 +1,78 @@
+#!/usr/bin/env groovy
+
+def execute() {
+    dir('frontend'){
+        final String APP_NAME       = 'frontend'
+        final String CONTAINER_NAME = APP_NAME
+        final int    HOST_PORT      = 80
+        final int    CONTAINER_PORT = 80
+
+        def currentBuild  = env.BUILD_NUMBER.toInteger()
+        def previousBuild = currentBuild - 1
+
+        // Remove contêiner antigo (se existir)
+        sh """
+        set +e
+        old_id=\$(docker ps -aq -f name=^/${CONTAINER_NAME}\$)
+        if [ -n "\$old_id" ]; then
+            echo "Parando e removendo contêiner antigo: ${CONTAINER_NAME}"
+            docker rm -f "\$old_id"
+        else
+            echo "Nenhum contêiner antigo chamado ${CONTAINER_NAME} encontrado."
+        fi
+        set -e
+        """
+
+        // Build da imagem atual (usa Dockerfile do diretório atual)
+        def image = docker.build("${APP_NAME}:${currentBuild}", '.')
+
+        // Sobe novo contêiner
+        sh """
+        echo "Subindo novo contêiner: ${CONTAINER_NAME} com imagem ${APP_NAME}:${currentBuild}"
+        docker run -d \\
+            --name ${CONTAINER_NAME} \\
+            --restart unless-stopped \\
+            -p ${HOST_PORT}:${CONTAINER_PORT} \\
+            ${APP_NAME}:${currentBuild}
+        """
+
+        // (Opcional) Checagem simples - tenta acessar a página inicial
+        sh """
+        set +e
+        if command -v curl >/dev/null 2>&1; then
+            echo "Aguardando Nginx responder em http://localhost:${HOST_PORT} ..."
+            for i in \$(seq 1 20); do
+            curl -fsS "http://localhost:${HOST_PORT}" >/dev/null && { echo "OK"; exit 0; }
+            sleep 1
+            done
+            echo "Aviso: curl não conseguiu validar (timeout)."
+        else
+            echo "curl não disponível; pulando verificação HTTP."
+        fi
+        set -e
+        true
+        """
+
+        // Remove imagem anterior (se existir)
+        if (previousBuild >= 1) {
+        sh """
+            set +e
+            if docker images ${APP_NAME}:${previousBuild} -q >/dev/null 2>&1; then
+            echo "Removendo imagem antiga: ${APP_NAME}:${previousBuild}"
+            docker rmi ${APP_NAME}:${previousBuild} || true
+            else
+            echo "Nenhuma imagem ${APP_NAME}:${previousBuild} para remover."
+            fi
+            set -e
+        """
+        }
+
+        // Remove a imagem intermediária criada pelo docker.build (não a tag atual)
+        sh "docker image rm ${image.id} || true"
+
+        // Limpa layers órfãs
+        sh "docker image prune -f || true"
+    }
+}
+
+return this
