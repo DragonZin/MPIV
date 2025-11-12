@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:8080
+@baseUrl = http://192.168.30.67:8080
 @accept = application/json
 @contentType = application/json
 
@@ -26,7 +26,7 @@ Accept: {{accept}}
 }
 
 ### Use o token retornado na próxima requisição
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmYXJtZXJAdGVzdC5jb20iLCJpYXQiOjE3NTkzNDExMzQsImV4cCI6MTc1OTM0NDczNH0.LlaME3ZM6lEM3d9cFJKA4dtvgzOCXLbOf2LGZPMMJ4U
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmYXJtZXJAdGVzdC5jb20iLCJpYXQiOjE3NjI4ODE5NjEsImV4cCI6MTc2Mjg4NTU2MX0.mm9bLarIhUz_nPNyY7t8pf0uUjKGrKmZ0GXfwuJa7dI
 @authorization = Bearer {{token}}
 @farmerId = 1
 
