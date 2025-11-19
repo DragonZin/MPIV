@@ -1,0 +1,28 @@
+### Envia leitura IoT que gera alerta por alta temperatura e baixa umidade
+POST http://192.168.30.67:4000/api/monitoring/iot-readings
+Content-Type: application/json
+
+{
+  "pastureName": "Talhao 5",
+  "deviceId": "sensor-talhao-5",
+  "location": {
+    "lat": -23.421,
+    "lng": -50.123
+  },
+  "temperature": 36.5,
+  "humidity": 22,
+  "vegetationIndex": 0.28,
+  "notes": "Sensor fixo no centro da area"
+}
+
+### Envia leitura sem violar limiares
+POST http://192.168.30.67:4000/api/monitoring/iot-readings
+Content-Type: application/json
+
+{
+  "pastureName": "Talhao 5",
+  "deviceId": "sensor-talhao-5",
+  "temperature": 28.7,
+  "humidity": 55,
+  "vegetationIndex": 0.62
+}

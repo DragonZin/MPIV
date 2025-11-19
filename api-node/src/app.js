@@ -4,6 +4,7 @@ const express = require('express')
 const cors = require('cors')
 
 const grazingSessionRoutes = require('./routes/grazingSession.routes')
+const monitoringRoutes = require('./routes/monitoring.routes')
 
 const app = express()
 
@@ -15,6 +16,7 @@ app.get('/health', (_req, res) => {
 })
 
 app.use('/api/grazing-sessions', grazingSessionRoutes)
+app.use('/api/monitoring', monitoringRoutes)
 
 app.use((err, _req, res, _next) => {
   if (err.name === 'ValidationError') {

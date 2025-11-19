@@ -21,8 +21,6 @@ Content-Type: application/json
   "notes": "Pastejo controlado com suplementacao a pasto."
 }
 
-###
-> {% client.global.set("grazingSessionId", response.body._id); %}
 
 ### Retrieve a grazing session by ID
 GET {{resource}}/{{grazingSessionId}}
