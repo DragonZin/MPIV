@@ -55,6 +55,7 @@ def execute() {
       docker run -d \\
         --name ${CONTAINER_NAME} \\
         --restart unless-stopped \\
+        --network mpiv-network \\
         -e NODE_ENV=production \\
         -p ${PORT}:${PORT} \\
         ${APP_NAME}:${currentBuild}

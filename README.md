@@ -1,9 +1,10 @@
 # MPIV — Pasture Monitoring by Vegetation Indices
 
-Repositório monorepo do projeto **MPIV (Pasture Monitoring by Vegetation Indices)**. Ele concentra duas APIs complementares que apoiam o monitoramento de pastagens via índices de vegetação:
+Repositório do projeto **MPIV (Pasture Monitoring by Vegetation Indices)**. Ele concentra o front end e duas APIs complementares que apoiam o monitoramento de pastagens via índices de vegetação:
 
 - **api-spring**: serviço principal em Java + Spring Boot responsável por modelar produtores, pastagens, imagens de satélite e índices calculados.
 - **api-node**: serviço auxiliar em Node.js utilizado para registrar sessões de pastejo observadas em campo e enriquecer as informações coletadas pela API principal.
+- **front end**: para consumo e visualização dos dados das apis.
 
 Além dos códigos-fonte, o repositório inclui automações via Jenkins e artefatos de containerização para facilitar o desenvolvimento local.
 
@@ -13,28 +14,11 @@ Além dos códigos-fonte, o repositório inclui automações via Jenkins e artef
 .
 ├── api-spring/     # API principal em Spring Boot
 ├── api-node/       # API complementar em Node.js/Express + MongoDB
-├── docker-compose.yml
+├── frontend/       # FrontEnd para consumo dos dados
 └── Jenkinsfile
 ```
 
 Cada pasta de serviço possui um `README.md` com mais detalhes funcionais e instruções específicas de configuração.
-
-## 🚀 Como executar com Docker Compose
-
-A forma mais rápida de iniciar as duas APIs é utilizando o Docker Compose fornecido na raiz.
-
-1. Certifique-se de ter **Docker** e **Docker Compose** instalados.
-2. Configure as variáveis sensíveis da API Node. Por padrão, o arquivo `api-node/.env` é lido pelo Compose. Ajuste a variável `MONGODB_URI` para apontar para a instância MongoDB que deseja utilizar.
-3. Suba os serviços:
-
-```bash
-docker compose up --build
-```
-
-- A API Spring ficará disponível em `http://localhost:8080`.
-- A API Node responderá em `http://localhost:4000`.
-
-Para interromper os containers utilize `Ctrl + C` ou execute `docker compose down` em outro terminal.
 
 ## 💻 Execução manual dos serviços
 
