@@ -21,22 +21,22 @@ Accept: {{accept}}
 @pastureId = 1
 
 ### 1) Listar imagens de satélite (paginado)
-GET {{baseUrl}}/api/satellite-image?page=0&size=5&sort=captureDate,desc
+GET {{baseUrl}}/satellite-image?page=0&size=5&sort=captureDate,desc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 1b) Outra ordenação (por satellite asc)
-GET {{baseUrl}}/api/satellite-image?page=0&size=5&sort=satellite,asc
+GET {{baseUrl}}/satellite-image?page=0&size=5&sort=satellite,asc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 2) Buscar imagem de satélite por ID
-GET {{baseUrl}}/api/satellite-image/{{satelliteImageId}}
+GET {{baseUrl}}/satellite-image/{{satelliteImageId}}
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 3) Criar uma imagem de satélite
-POST {{baseUrl}}/api/satellite-image
+POST {{baseUrl}}/satellite-image
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -61,7 +61,7 @@ Authorization: {{authorization}}
 }
 
 ### 4) Atualizar uma imagem de satélite existente (PUT)
-PUT {{baseUrl}}/api/satellite-image/{{satelliteImageId}}
+PUT {{baseUrl}}/satellite-image/{{satelliteImageId}}
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -86,6 +86,6 @@ Authorization: {{authorization}}
 }
 
 ### 5) Deletar uma imagem de satélite
-DELETE {{baseUrl}}/api/satellite-image/{{satelliteImageId}}
+DELETE {{baseUrl}}/satellite-image/{{satelliteImageId}}
 Accept: {{accept}}
 Authorization: {{authorization}}

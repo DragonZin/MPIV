@@ -28,7 +28,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/api/vegetation-index")
+@RequestMapping("/vegetation-index")
 @Tag(name = "Índices de Vegetação", description = "Endpoints para gestão de índices de vegetação")
 public class VegetationIndexController {
 

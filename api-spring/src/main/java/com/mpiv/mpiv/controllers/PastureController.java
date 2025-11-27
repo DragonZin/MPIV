@@ -28,7 +28,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/api/pasture")
+@RequestMapping("/pasture")
 @Tag(name = "Pastagens", description = "Endpoints para gestão de pastagens")
 public class PastureController {
 

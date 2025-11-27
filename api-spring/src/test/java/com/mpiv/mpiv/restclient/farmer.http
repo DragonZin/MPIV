@@ -1,4 +1,4 @@
-@baseUrl = http://192.168.30.67:8080
+@baseUrl = http://192.168.30.67/api/spring
 @accept = application/json
 @contentType = application/json
 
@@ -26,27 +26,27 @@ Accept: {{accept}}
 }
 
 ### Use o token retornado na próxima requisição
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmYXJtZXJAdGVzdC5jb20iLCJpYXQiOjE3NjI4ODE5NjEsImV4cCI6MTc2Mjg4NTU2MX0.mm9bLarIhUz_nPNyY7t8pf0uUjKGrKmZ0GXfwuJa7dI
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmYXJtZXJAdGVzdC5jb20iLCJpYXQiOjE3NjQyNjk1NDMsImV4cCI6MTc2NDI3MzE0M30.tDMnddp9fcwRIXyyFIIfe075fWUSPksutpBNlHTRc-o
 @authorization = Bearer {{token}}
 @farmerId = 1
 
 ### 1) Listar paginado
-GET {{baseUrl}}/api/farmer?page=0&size=5&sort=name,asc
+GET {{baseUrl}}/farmer?page=0&size=5&sort=name,asc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 1b) Outra ordenação (por createdAt desc)
-GET {{baseUrl}}/api/farmer?page=0&size=5&sort=createdAt,desc
+GET {{baseUrl}}/farmer?page=0&size=5&sort=createdAt,desc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 2) Buscar farmer por ID
-GET {{baseUrl}}/api/farmer/{{farmerId}}
+GET {{baseUrl}}/farmer/{{farmerId}}
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 3) Criar um farmer (com pasto)
-POST {{baseUrl}}/api/farmer
+POST {{baseUrl}}/farmer
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -57,7 +57,7 @@ Authorization: {{authorization}}
 }
 
 ### 4) Atualizar um farmer existente (PUT)
-PUT {{baseUrl}}/api/farmer/{{farmerId}}
+PUT {{baseUrl}}/farmer/{{farmerId}}
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -68,6 +68,6 @@ Authorization: {{authorization}}
 }
 
 ### 5) Deletar um farmer
-DELETE {{baseUrl}}/api/farmer/{{farmerId}}
+DELETE {{baseUrl}}/farmer/{{farmerId}}
 Accept: {{accept}}
 Authorization: {{authorization}}

@@ -22,22 +22,22 @@ Accept: {{accept}}
 @satelliteImageId = 1
 
 ### 1) Listar pastos paginado
-GET {{baseUrl}}/api/pasture?page=0&size=5&sort=name,asc
+GET {{baseUrl}}/pasture?page=0&size=5&sort=name,asc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 1b) Outra ordenação (por createdAt desc)
-GET {{baseUrl}}/api/pasture?page=0&size=5&sort=createdAt,desc
+GET {{baseUrl}}/pasture?page=0&size=5&sort=createdAt,desc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 2) Buscar pasto por ID
-GET {{baseUrl}}/api/pasture/{{pastureId}}
+GET {{baseUrl}}/pasture/{{pastureId}}
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 3) Criar um pasto (referenciando farmer existente)
-POST {{baseUrl}}/api/pasture
+POST {{baseUrl}}/pasture
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -50,7 +50,7 @@ Authorization: {{authorization}}
 }
 
 ### 4) Atualizar um pasto existente (PUT)
-PUT {{baseUrl}}/api/pasture/{{pastureId}}
+PUT {{baseUrl}}/pasture/{{pastureId}}
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -63,6 +63,6 @@ Authorization: {{authorization}}
 }
 
 ### 5) Deletar um pasto
-DELETE {{baseUrl}}/api/pasture/{{pastureId}}
+DELETE {{baseUrl}}/pasture/{{pastureId}}
 Accept: {{accept}}
 Authorization: {{authorization}}

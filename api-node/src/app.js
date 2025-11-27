@@ -15,8 +15,8 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
-app.use('/api/grazing-sessions', grazingSessionRoutes)
-app.use('/api/monitoring', monitoringRoutes)
+app.use('/grazing-sessions', grazingSessionRoutes)
+app.use('/monitoring', monitoringRoutes)
 
 app.use((err, _req, res, _next) => {
   if (err.name === 'ValidationError') {

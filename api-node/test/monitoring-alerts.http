@@ -1,5 +1,7 @@
+@baseUrl = http://192.168.30.67/api/node
+
 ### Envia leitura IoT que gera alerta por alta temperatura e baixa umidade
-POST http://192.168.30.67:4000/api/monitoring/iot-readings
+POST {{baseUrl}}/monitoring/iot-readings
 Content-Type: application/json
 
 {
@@ -16,7 +18,7 @@ Content-Type: application/json
 }
 
 ### Envia leitura sem violar limiares
-POST http://192.168.30.67:4000/api/monitoring/iot-readings
+POST {{baseUrl}}/monitoring/iot-readings
 Content-Type: application/json
 
 {

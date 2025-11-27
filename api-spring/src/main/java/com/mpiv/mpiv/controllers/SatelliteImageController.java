@@ -28,7 +28,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/api/satellite-image")
+@RequestMapping("/satellite-image")
 @Tag(name = "Imagens de Satélite", description = "Endpoints para gestão de imagens de satélite")
 public class SatelliteImageController {
 

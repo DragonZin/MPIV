@@ -28,7 +28,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/api/farmer")
+@RequestMapping("/farmer")
 @Tag(name = "Produtores", description = "Endpoints para gestão de produtores rurais")
 public class FarmerController {
 

@@ -22,22 +22,22 @@ Accept: {{accept}}
 @satelliteImageId = 1
 
 ### 1) Listar índices de vegetação (paginado)
-GET {{baseUrl}}/api/vegetation-index?page=0&size=5&sort=collectionDate,desc
+GET {{baseUrl}}/vegetation-index?page=0&size=5&sort=collectionDate,desc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 1b) Outra ordenação (por value asc)
-GET {{baseUrl}}/api/vegetation-index?page=0&size=5&sort=value,asc
+GET {{baseUrl}}/vegetation-index?page=0&size=5&sort=value,asc
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 2) Buscar índice de vegetação por ID
-GET {{baseUrl}}/api/vegetation-index/{{vegetationIndexId}}
+GET {{baseUrl}}/vegetation-index/{{vegetationIndexId}}
 Accept: {{accept}}
 Authorization: {{authorization}}
 
 ### 3) Criar um índice de vegetação
-POST {{baseUrl}}/api/vegetation-index
+POST {{baseUrl}}/vegetation-index
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -51,7 +51,7 @@ Authorization: {{authorization}}
 }
 
 ### 4) Atualizar um índice de vegetação existente (PUT)
-PUT {{baseUrl}}/api/vegetation-index/{{vegetationIndexId}}
+PUT {{baseUrl}}/vegetation-index/{{vegetationIndexId}}
 Content-Type: {{contentType}}
 Accept: {{accept}}
 Authorization: {{authorization}}
@@ -65,6 +65,6 @@ Authorization: {{authorization}}
 }
 
 ### 5) Deletar um índice de vegetação
-DELETE {{baseUrl}}/api/vegetation-index/{{vegetationIndexId}}
+DELETE {{baseUrl}}/vegetation-index/{{vegetationIndexId}}
 Accept: {{accept}}
 Authorization: {{authorization}}
