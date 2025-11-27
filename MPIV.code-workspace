@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "api-node"
+		},
+		{
+			"path": "frontend"
 		}
 	],
 	"settings": {
