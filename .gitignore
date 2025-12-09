@@ -57,7 +57,7 @@ out/
 .env.production.local
 
 # Ferramentas e pacotes
-package-lock.json
+#package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
