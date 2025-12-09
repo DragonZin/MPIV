@@ -56,6 +56,11 @@ function formatDate(value?: string) {
   return parsed.toLocaleDateString();
 }
 
+const SPRING_API_BASE =
+  process.env.NEXT_PUBLIC_SPRING_API_URL ?? "http://192.168.30.67/api/spring";
+const NODE_API_BASE =
+  process.env.NEXT_PUBLIC_NODE_API_URL ?? "http://192.168.30.67/api/node";
+
 export default function Home() {
   const [pastures, setPastures] = useState<PastureSummary[]>([]);
   const [vegetationIndices, setVegetationIndices] =
@@ -73,9 +78,9 @@ export default function Home() {
 
       try {
         const [pastureRes, vegetationRes, grazingRes] = await Promise.all([
-          fetch("/pastures"),
-          fetch("/vegetation-indices"),
-          fetch("/api/grazing-sessions"),
+          fetch(`${SPRING_API_BASE}/pasture`),
+          fetch(`${SPRING_API_BASE}/vegetation-index`),
+          fetch(`${NODE_API_BASE}/grazing-sessions`),
         ]);
 
         if (!pastureRes.ok || !vegetationRes.ok || !grazingRes.ok) {
