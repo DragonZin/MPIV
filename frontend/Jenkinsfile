@@ -6,9 +6,22 @@ def execute() {
         final String CONTAINER_NAME = APP_NAME
         final int    HOST_PORT      = 80
         final int    CONTAINER_PORT = 80
+        final String NETWORK_NAME   = 'mpiv-network'
 
         def currentBuild  = env.BUILD_NUMBER.toInteger()
         def previousBuild = currentBuild - 1
+
+        // Garantir que a rede exista
+        sh """
+        set +e
+        if ! docker network inspect ${NETWORK_NAME} >/dev/null 2>&1; then
+            echo "Criando rede ${NETWORK_NAME}" \
+            && docker network create ${NETWORK_NAME}
+        else
+            echo "Rede ${NETWORK_NAME} já existe"
+        fi
+        set -e
+        """
 
         // Remove contêiner antigo (se existir)
         sh """
@@ -29,11 +42,11 @@ def execute() {
         // Sobe novo contêiner
         sh """
         echo "Subindo novo contêiner: ${CONTAINER_NAME} com imagem ${APP_NAME}:${currentBuild}"
-        docker run -d \\
-            --name ${CONTAINER_NAME} \\
-            --restart unless-stopped \\
-            --network mpiv-network \\
-            -p ${HOST_PORT}:${CONTAINER_PORT} \\
+        docker run -d \
+            --name ${CONTAINER_NAME} \
+            --restart unless-stopped \
+            --network ${NETWORK_NAME} \
+            -p ${HOST_PORT}:${CONTAINER_PORT} \
             ${APP_NAME}:${currentBuild}
         """
 
@@ -43,8 +56,8 @@ def execute() {
         if command -v curl >/dev/null 2>&1; then
             echo "Aguardando Nginx responder em http://localhost:${HOST_PORT} ..."
             for i in \$(seq 1 20); do
-            curl -fsS "http://localhost:${HOST_PORT}" >/dev/null && { echo "OK"; exit 0; }
-            sleep 1
+                curl -fsS "http://localhost:${HOST_PORT}" >/dev/null && { echo "OK"; exit 0; }
+                sleep 1
             done
             echo "Aviso: curl não conseguiu validar (timeout)."
         else
@@ -56,16 +69,16 @@ def execute() {
 
         // Remove imagem anterior (se existir)
         if (previousBuild >= 1) {
-        sh """
+            sh """
             set +e
             if docker images ${APP_NAME}:${previousBuild} -q >/dev/null 2>&1; then
-            echo "Removendo imagem antiga: ${APP_NAME}:${previousBuild}"
-            docker rmi ${APP_NAME}:${previousBuild} || true
+                echo "Removendo imagem antiga: ${APP_NAME}:${previousBuild}"
+                docker rmi ${APP_NAME}:${previousBuild} || true
             else
-            echo "Nenhuma imagem ${APP_NAME}:${previousBuild} para remover."
+                echo "Nenhuma imagem ${APP_NAME}:${previousBuild} para remover."
             fi
             set -e
-        """
+            """
         }
 
         // Remove a imagem intermediária criada pelo docker.build (não a tag atual)
