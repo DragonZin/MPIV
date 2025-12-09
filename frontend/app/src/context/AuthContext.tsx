@@ -95,6 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [handleLogout, resetSession]);
 
   useEffect(() => {
+    // A validação da sessão precisa ajustar o estado do provider assim que a rota mudar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     ensureValidSession();
   }, [ensureValidSession, pathname]);
 
